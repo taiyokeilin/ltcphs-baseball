@@ -20,9 +20,10 @@ export default async function SeasonPage() {
     .map(([name, ps]) => ({
       key: name,
       label: <Link href={`/pitcher/${slug(name)}`}>{name}</Link>,
+      sortName: name,
       counts: count(ps),
     }))
-    .sort((a, b) => b.counts.ooChances - a.counts.ooChances);
+    .sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
   const season = count(pitches);
   const first = games[0];
   const last = games[games.length - 1];
@@ -30,16 +31,16 @@ export default async function SeasonPage() {
   return (
     <>
       <Notices warnings={warnings} />
-      <h1>Season</h1>
+      <h1>Full Season Totals</h1>
       <p className="lede">
-        {games.length} game{games.length === 1 ? "" : "s"}
-        {first && last && ` · ${formatDate(first.date)} to ${formatDate(last.date)}`} · {rows.length} pitcher
+        {first && last && `${formatDate(first.date)} to ${formatDate(last.date)} · `}
+        {games.length} game{games.length === 1 ? "" : "s"} · {rows.length} pitcher
         {rows.length === 1 ? "" : "s"} · {season.pitches} pitches
       </p>
 
       <Cards counts={season} />
 
-      <h2>Pitchers</h2>
+      <h2>Leaderboard</h2>
       {rows.length === 0 ? (
         <p className="empty">No pitches in the sheet yet.</p>
       ) : (
@@ -47,8 +48,11 @@ export default async function SeasonPage() {
           firstColumn="Pitcher"
           rows={rows}
           total={rows.length > 1 ? { key: "__team", label: "Team", counts: season } : undefined}
+          sortable
+          defaultSort={{ column: "levWin", desc: true }}
         />
       )}
+      <p className="legend">Click a column header to sort.</p>
       <Legend />
       <Definitions />
     </>

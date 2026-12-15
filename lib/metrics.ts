@@ -7,6 +7,9 @@ import type { Pitch } from "./types";
 /** A 0-0 or 1-1 pitch is "won" with any strike: called, swinging, foul, or any ball in play. */
 const WINNING_RESULTS = new Set(["called_strike", "swinging_strike", "foul", "in_play"]);
 
+/** Strike % counts called strikes, swinging strikes, fouls and balls in play. */
+const STRIKE_RESULTS = WINNING_RESULTS;
+
 /** Plate appearance results that are outs on a ball in play. */
 const BIP_OUTS = new Set(["out", "fielders_choice", "double_play", "triple_play", "sacrifice_bunt", "sacrifice_fly"]);
 
@@ -51,14 +54,19 @@ export type Counts = {
   kPct: number | null;
   efficient: number;
   efficientPct: number | null;
+  strikes: number;
+  strikePct: number | null;
+  bb: number;
+  bbPct: number | null;
 };
 
 const rate = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
 
 export function count(pitches: Pitch[]): Counts {
   let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0;
-  let twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, pa = 0, k = 0, efficient = 0;
+  let twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, pa = 0, k = 0, efficient = 0, strikes = 0, bb = 0;
   for (const p of pitches) {
+    if (STRIKE_RESULTS.has(p.pitch_result)) strikes++;
     if (p.balls === 0 && p.strikes === 0) {
       ooChances++;
       if (isWin(p)) ooWinners++;
@@ -74,6 +82,7 @@ export function count(pitches: Pitch[]): Counts {
     if (p.pa_result) {
       pa++;
       if (p.pa_result === "strikeout") k++;
+      if (p.pa_result === "walk") bb++;
       if (isEfficientPA(p)) efficient++;
     }
   }
@@ -99,6 +108,10 @@ export function count(pitches: Pitch[]): Counts {
     kPct: rate(k, pa),
     efficient,
     efficientPct: rate(efficient, pa),
+    strikes,
+    strikePct: rate(strikes, pitches.length),
+    bb,
+    bbPct: rate(bb, pa),
   };
 }
 
@@ -106,20 +119,24 @@ export function count(pitches: Pitch[]): Counts {
 // Thresholds (green at or above the first number, yellow at or above the second, else red)
 // ---------------------------------------------------------------------------
 
-export type RateKey = "ooWin" | "oneWin" | "levWin" | "twoKCSW" | "kPct" | "efficientPct";
+export type RateKey = "ooWin" | "oneWin" | "levWin" | "strikePct" | "twoKCSW" | "kPct" | "bbPct" | "efficientPct";
 
-export const RATES: { key: RateKey; label: string; green: number; yellow: number }[] = [
+/** Headline rates in card order. Green at or above `green`, amber at or above `yellow`, else red.
+ *  Rates without targets are shown uncolored. */
+export const RATES: { key: RateKey; label: string; green?: number; yellow?: number }[] = [
   { key: "ooWin", label: "0-0 Win%", green: 65, yellow: 50 },
   { key: "oneWin", label: "1-1 Win%", green: 65, yellow: 50 },
   { key: "levWin", label: "All Lev. Win%", green: 65, yellow: 50 },
+  { key: "strikePct", label: "Strike %" },
   { key: "twoKCSW", label: "2K CSW%", green: 35, yellow: 25 },
   { key: "kPct", label: "K%", green: 25, yellow: 20 },
+  { key: "bbPct", label: "BB %" },
   { key: "efficientPct", label: "Efficient PA%", green: 60, yellow: 50 },
 ];
 
 export function grade(key: RateKey, value: number | null): "good" | "ok" | "bad" | "" {
-  if (value === null) return "";
-  const t = RATES.find((r) => r.key === key)!;
+  const t = RATES.find((r) => r.key === key);
+  if (value === null || !t || t.green === undefined || t.yellow === undefined) return "";
   return value >= t.green ? "good" : value >= t.yellow ? "ok" : "bad";
 }
 
