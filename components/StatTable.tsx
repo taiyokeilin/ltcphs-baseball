@@ -64,6 +64,8 @@ export type TableRow = {
   label: ReactNode;
   /** Text used when sorting by the first column. */
   sortName?: string;
+  /** Number used instead of the text when sorting by the first column (e.g. game order by date). */
+  sortKey?: number;
   counts: Counts;
 };
 
@@ -97,7 +99,10 @@ export function StatTable({
     ? rows
     : [...rows].sort((a, b) => {
         if (sort.column === "name") {
-          const cmp = (a.sortName ?? a.key).localeCompare(b.sortName ?? b.key, undefined, { numeric: true });
+          const cmp =
+            a.sortKey !== undefined && b.sortKey !== undefined
+              ? a.sortKey - b.sortKey
+              : (a.sortName ?? a.key).localeCompare(b.sortName ?? b.key, undefined, { numeric: true });
           return sort.desc ? -cmp : cmp;
         }
         const col = columns.find((c) => c.id === sort.column)!;
@@ -191,6 +196,7 @@ export function StatTable({
  */
 export function LevelTables({
   title,
+  left,
   firstColumn,
   rows,
   total,
@@ -198,6 +204,8 @@ export function LevelTables({
   defaultSort,
 }: {
   title?: string;
+  /** Shown on the left above the table, in place of a title. */
+  left?: ReactNode;
   firstColumn: string;
   rows: TableRow[];
   total?: TableRow;
@@ -208,7 +216,7 @@ export function LevelTables({
   return (
     <>
       <div className="table-head">
-        {title ? <h2>{title}</h2> : <span />}
+        {left ?? (title ? <h2>{title}</h2> : <span />)}
         <div className="seg" role="group" aria-label="Table level">
           <button type="button" className={level === "pitch" ? "on" : ""} aria-pressed={level === "pitch"} onClick={() => setLevel("pitch")}>
             Pitch Level

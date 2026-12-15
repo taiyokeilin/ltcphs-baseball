@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPitches } from "@/lib/sheet";
-import { PITCH_NAMES, count, groupBy, pitchTypesIn, slug } from "@/lib/metrics";
-import { Cards, LevelTables, Legend, Notices, StatTable, formatDate } from "@/components/Stats";
+import { count, groupBy, pitchTypesIn, slug } from "@/lib/metrics";
+import type { Pitch } from "@/lib/types";
+import { Cards, Legend, Notices, formatDate, type TableRow } from "@/components/Stats";
+import SideTables, { type Side } from "@/components/SideTables";
 import RadarCard, { type RadarPoint } from "@/components/RadarCard";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 
@@ -63,17 +65,46 @@ export default async function PitcherPage({
     },
   }));
 
-  const byType = groupBy(mine, (p) => p.pitch_type);
-  const typeRows = pitchTypesIn(mine).map((t) => ({
-    key: t,
-    label: (
-      <>
-        {t}
-        {PITCH_NAMES[t] && <span className="sub">{PITCH_NAMES[t]}</span>}
-      </>
-    ),
-    counts: count(byType.get(t)!),
-  }));
+  // Table rows for each batter side (All / vs LHH / vs RHH). Games and pitch types the
+  // pitcher didn't throw against that side are left out.
+  const sides: Record<Side, Pitch[]> = {
+    all: mine,
+    L: mine.filter((p) => p.batter_side === "L"),
+    R: mine.filter((p) => p.batter_side === "R"),
+  };
+  const gameIndex = new Map(games.map((g, i) => [g.id, i]));
+  const gameRowsBySide = {} as Record<Side, TableRow[]>;
+  const gameTotals = {} as Record<Side, TableRow>;
+  const typeRowsBySide = {} as Record<Side, TableRow[]>;
+  const typeTotals = {} as Record<Side, TableRow>;
+  for (const side of ["all", "L", "R"] as const) {
+    const ps = sides[side];
+    const sideCounts = count(ps);
+    const sideGames = groupBy(ps, (p) => p.game_id);
+    gameRowsBySide[side] = games
+      .filter((g) => sideGames.has(g.id))
+      .map((g) => ({
+        key: g.id,
+        sortKey: gameIndex.get(g.id)!,
+        label: (
+          <>
+            {formatDate(g.date)}
+            <span className="sub">vs {g.opponent}</span>
+          </>
+        ),
+        counts: count(sideGames.get(g.id)!),
+      }));
+    gameTotals[side] = { key: "__season", label: "Season", counts: sideCounts };
+
+    const sideTypes = groupBy(ps, (p) => p.pitch_type);
+    typeRowsBySide[side] = pitchTypesIn(ps).map((t) => ({
+      key: t,
+      label: t,
+      sortName: t,
+      counts: count(sideTypes.get(t)!),
+    }));
+    typeTotals[side] = { key: "__all", label: "All", counts: sideCounts };
+  }
 
   return (
     <>
@@ -116,33 +147,25 @@ export default async function PitcherPage({
       </nav>
 
       {view === "game" && (
-        <LevelTables
+        <SideTables
+          kind="levels"
           firstColumn="Game"
-          rows={gameRows.map(({ game, counts }) => ({
-            key: game.id,
-            label: (
-              <>
-                {formatDate(game.date)}
-                <span className="sub">vs {game.opponent}</span>
-              </>
-            ),
-            counts,
-          }))}
-          total={{ key: "__season", label: "Season", counts: season }}
+          rows={gameRowsBySide}
+          totals={gameTotals}
+          defaultSort={{ column: "name", desc: false }}
         />
       )}
 
       {view === "pitch" && (
         <>
-          <StatTable
+          <SideTables
+            kind="pitch"
             firstColumn="Pitch"
-            rows={typeRows}
-            total={{ key: "__season", label: "All pitches", counts: season }}
-            level="pitch"
+            rows={typeRowsBySide}
+            totals={typeTotals}
+            defaultSort={{ column: "pitches", desc: true }}
           />
-          <p className="legend">
-            Each row counts only the pitches of that type.
-          </p>
+          <p className="legend">Each row counts only the pitches of that type.</p>
         </>
       )}
 
