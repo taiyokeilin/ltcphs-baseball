@@ -16,6 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand">
               Lane Tech College Prep High School Pitching
             </Link>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ltcp-logo.png" alt="Lane Tech College Prep crest" className="crest" width={46} height={48} />
           </div>
         </header>
         <main>

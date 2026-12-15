@@ -29,18 +29,15 @@ const pct = (id: keyof Counts & RateKey, label: string, groupStart = false): Col
 
 export const PITCH_COLUMNS: Column[] = [
   num("pitches", "Pitches", true),
-  num("ooChances", "0-0 Chances", true),
-  num("ooWinners", "0-0 Winners"),
+  num("ooChances", "0-0 P", true),
   pct("ooWin", "0-0 Win%"),
-  num("oneChances", "1-1 Chances", true),
-  num("oneWinners", "1-1 Winners"),
+  num("oneChances", "1-1 P", true),
   pct("oneWin", "1-1 Win%"),
-  num("levChances", "All Lev. Chances", true),
-  num("levWinners", "All Lev. Winners"),
+  num("levChances", "All Lev. P", true),
   pct("levWin", "All Lev. Win%"),
-  num("twoKChances", "2K Chances", true),
-  num("twoKCS", "2K CS"),
-  num("twoKWhiffs", "2K Whiffs"),
+  num("preTwoKPitches", "Pre-2K P", true),
+  pct("preTwoKStrikePct", "Pre-2K Strike %"),
+  num("twoKChances", "2K P", true),
   pct("twoKCSW", "2K CSW%"),
 ];
 

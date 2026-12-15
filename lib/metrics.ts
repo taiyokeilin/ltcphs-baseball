@@ -55,6 +55,8 @@ export type Counts = {
   twoKCS: number;
   twoKWhiffs: number;
   twoKCSW: number | null;
+  swStr: number;
+  swStrPct: number | null;
   // plate appearance level (credited to the pitcher who threw the last pitch)
   pa: number;
   k: number;
@@ -85,13 +87,14 @@ const rate = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
 
 export function count(pitches: Pitch[]): Counts {
   let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0, strikes = 0;
-  let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0;
+  let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, swStr = 0;
   let pa = 0, k = 0, bb = 0, efficient = 0;
   let bip = 0, gb = 0, ld = 0, fb = 0, pu = 0, soft = 0, medium = 0, hard = 0;
 
   for (const p of pitches) {
     const strike = STRIKE_RESULTS.has(p.pitch_result);
     if (strike) strikes++;
+    if (p.pitch_result === "swinging_strike") swStr++;
     if (p.balls === 0 && p.strikes === 0) {
       ooChances++;
       if (isWin(p)) ooWinners++;
@@ -148,6 +151,8 @@ export function count(pitches: Pitch[]): Counts {
     twoKCS,
     twoKWhiffs,
     twoKCSW: rate(twoKCS + twoKWhiffs, twoKChances),
+    swStr,
+    swStrPct: rate(swStr, pitches.length),
     pa,
     k,
     kPct,
@@ -180,7 +185,7 @@ export function count(pitches: Pitch[]): Counts {
 // ---------------------------------------------------------------------------
 
 export type RateKey =
-  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW"
+  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW" | "swStrPct"
   | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
   | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
@@ -207,6 +212,7 @@ export const TILES: { key: RateKey; label: string; detail: (c: Counts) => string
   { key: "strikePct", label: "Strike %", detail: (c) => `${c.strikes} of ${c.pitches}` },
   { key: "preTwoKStrikePct", label: "Pre-2K Strike %", detail: (c) => `${c.preTwoKStrikes} of ${c.preTwoKPitches}` },
   { key: "twoKCSW", label: "2K CSW%", detail: (c) => `${c.twoKCS + c.twoKWhiffs} of ${c.twoKChances}` },
+  { key: "swStrPct", label: "SwStr%", detail: (c) => `${c.swStr} of ${c.pitches}` },
   { key: "kPct", label: "K%", detail: (c) => `${c.k} of ${c.pa} PA` },
   { key: "bbPct", label: "BB %", detail: (c) => `${c.bb} of ${c.pa} PA` },
   { key: "efficientPct", label: "Efficient PA%", detail: (c) => `${c.efficient} of ${c.pa} PA` },
@@ -225,20 +231,17 @@ const target = (key: RateKey) => {
 export const DEFINITIONS: Record<string, string> = {
   pitches: "Pitches thrown.",
   ooChances: "Pitches thrown in a 0-0 count.",
-  ooWinners: `0-0 pitches that were a ${STRIKE}.`,
-  ooWin: "0-0 Winners ÷ 0-0 Chances." + target("ooWin"),
+  ooWin: `0-0 pitches that were a ${STRIKE} ÷ 0-0 P.` + target("ooWin"),
   oneChances: "Pitches thrown in a 1-1 count.",
-  oneWinners: `1-1 pitches that were a ${STRIKE}.`,
-  oneWin: "1-1 Winners ÷ 1-1 Chances." + target("oneWin"),
-  levChances: "0-0 Chances + 1-1 Chances.",
-  levWinners: "0-0 Winners + 1-1 Winners.",
-  levWin: "All Lev. Winners ÷ All Lev. Chances." + target("levWin"),
+  oneWin: `1-1 pitches that were a ${STRIKE} ÷ 1-1 P.` + target("oneWin"),
+  levChances: "0-0 P + 1-1 P.",
+  levWin: "0-0 and 1-1 pitches that were a strike ÷ All Lev. P." + target("levWin"),
   strikePct: `Strikes ÷ pitches. A strike is a ${STRIKE}.`,
-  preTwoKStrikePct: `Strikes ÷ pitches thrown with 0 or 1 strike. A strike is a ${STRIKE}.`,
+  preTwoKPitches: "Pitches thrown with 0 or 1 strike.",
+  preTwoKStrikePct: `Strikes ÷ Pre-2K P. A strike is a ${STRIKE}.`,
   twoKChances: "Pitches thrown with two strikes.",
-  twoKCS: "Called strikes thrown with two strikes.",
-  twoKWhiffs: "Swinging strikes thrown with two strikes.",
-  twoKCSW: "(2K CS + 2K Whiffs) ÷ 2K Chances." + target("twoKCSW"),
+  twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K P." + target("twoKCSW"),
+  swStrPct: "Swinging strikes ÷ pitches.",
   pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
   k: "Strikeouts.",
   kPct: "K ÷ PA." + target("kPct"),

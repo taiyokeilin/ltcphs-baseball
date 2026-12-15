@@ -141,7 +141,7 @@ export default async function PitcherPage({
             level="pitch"
           />
           <p className="legend">
-            Each row counts the 0-0, 1-1 and two-strike pitches thrown with that pitch type.
+            Each row counts only the pitches of that type.
           </p>
         </>
       )}
