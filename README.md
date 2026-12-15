@@ -1,0 +1,92 @@
+# LTCPHS Pitcher Metrics
+
+A Next.js app, deployed on Vercel, that reads the pitch-by-pitch scorecard Google Sheet and shows
+leverage-count pitching metrics: a season page with every pitcher, and a page for each pitcher
+by game, by pitch type, and as a game-by-game graph.
+
+The sheet stays private. The app reads it on the server with a Google service account, and the
+credentials live only in Vercel's environment variables, never in this repository.
+
+Until the sheet is connected, the app shows three made-up sample games.
+
+## Metrics
+
+All of them are worked out from the pitch rows on every page load.
+
+| Metric | Definition |
+| --- | --- |
+| 0-0 Win% | 0-0 pitches that are a called strike, swinging strike, foul or any ball in play ÷ 0-0 pitches |
+| 1-1 Win% | The same, for 1-1 pitches |
+| All Lev. Win% | 0-0 and 1-1 combined |
+| 2K CSW% | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
+| K% | Strikeouts ÷ plate appearances |
+| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd or 4th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
+
+Colors: green at or above the target, amber at or above the lower mark, red below it.
+Win% 65 / 50, 2K CSW% 35 / 25, K% 25 / 20, Efficient PA% 60 / 50.
+Targets live in `RATES` in `lib/metrics.ts`.
+
+Notes:
+
+- The pitch number within a plate appearance is counted from the sheet itself: it restarts at every
+  0-0 count and every new game. So rows must stay in the order the pitches were thrown.
+- A plate appearance belongs to the pitcher who threw its last pitch.
+- In the pitch-type view, each row counts the 0-0, 1-1 and two-strike pitches of that type. PA columns
+  are left out there because a PA doesn't belong to one pitch type.
+
+## Sheet format
+
+One row per pitch, with a header row. Columns are matched by name, so their order doesn't matter.
+The app uses: `date`, `game_id`, `opponent`, `location`, `pitcher`, `balls`, `strikes`,
+`pitch_type`, `pitch_result`, `bbe_type`, `contact_quality`, `pa_result`. Rows with a blank
+`game_id`, `pitcher` or `pitch_result` are skipped, and the page says how many.
+
+## Connect the Google Sheet
+
+1. **Service account.** You can reuse the one from ECHS-Streamlit; its Google Cloud project already
+   has the Sheets API enabled. Otherwise, in https://console.cloud.google.com:
+   enable the **Google Sheets API**, then **APIs & Services → Credentials → Create credentials →
+   Service account**, then **Keys → Add key → JSON** to download its key file.
+2. **Share the sheet** with the service account's email (`…@….iam.gserviceaccount.com`) as a
+   **Viewer**. Untick "Notify people".
+3. **Set the environment variables** from `.env.example`:
+   - `GOOGLE_SHEET_ID`: from the sheet's URL
+   - `GOOGLE_SHEET_TAB`: only if the data isn't on the first tab
+   - `GOOGLE_SERVICE_ACCOUNT_JSON`: the whole JSON key file as the value
+     (or `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` from it)
+
+## Deploy on Vercel
+
+1. On https://vercel.com, sign in with GitHub → **Add New → Project** → import `ltcphs-baseball`.
+   Vercel detects Next.js; keep its defaults.
+2. Open **Environment Variables** and add the variables above before clicking **Deploy**.
+   If you add or change them later, redeploy for them to take effect.
+3. Every push to `main` deploys again automatically.
+
+Anyone with the site's address can see the metrics. To limit that, use Vercel's
+**Settings → Deployment Protection**.
+
+## Run locally
+
+Needs Node.js 20 or newer.
+
+```bash
+npm install
+cp .env.example .env.local   # then fill it in, or leave it empty to see the sample games
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Layout
+
+```
+app/page.tsx                 season page
+app/pitcher/[name]/page.tsx  pitcher page (?view=game | pitch | graph)
+components/Stats.tsx         cards, tables, legend, definitions
+components/RadarCard.tsx     season profile chart
+components/TrendChart.tsx    game-by-game graph
+lib/sheet.ts                 reads and parses the sheet (server only)
+lib/metrics.ts               metric definitions and targets
+data/sample.json             sample games shown until the sheet is connected
+```
