@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPitches } from "@/lib/sheet";
 import { PITCH_NAMES, count, groupBy, pitchTypesIn, slug } from "@/lib/metrics";
-import { Cards, Definitions, Legend, Notices, StatTable, formatDate } from "@/components/Stats";
+import { Cards, LevelTables, Legend, Notices, StatTable, formatDate } from "@/components/Stats";
 import RadarCard, { type RadarPoint } from "@/components/RadarCard";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 
@@ -116,7 +116,7 @@ export default async function PitcherPage({
       </nav>
 
       {view === "game" && (
-        <StatTable
+        <LevelTables
           firstColumn="Game"
           rows={gameRows.map(({ game, counts }) => ({
             key: game.id,
@@ -138,7 +138,7 @@ export default async function PitcherPage({
             firstColumn="Pitch"
             rows={typeRows}
             total={{ key: "__season", label: "All pitches", counts: season }}
-            paColumns={false}
+            level="pitch"
           />
           <p className="legend">
             Each row counts the 0-0, 1-1 and two-strike pitches thrown with that pitch type.
@@ -149,7 +149,6 @@ export default async function PitcherPage({
       {view === "graph" && <TrendChart points={trend} />}
 
       {view !== "graph" && <Legend />}
-      <Definitions />
     </>
   );
 }

@@ -1,38 +1,65 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { fmtRate, grade, type Counts, type RateKey } from "@/lib/metrics";
+import { DEFINITIONS, fmtRate, grade, type Counts, type RateKey } from "@/lib/metrics";
+import Tip from "./Tip";
 
 type Column = {
   id: string;
   label: string;
   value: (c: Counts) => number | null;
-  rate?: RateKey;
+  /** Shown as a percentage, colored when it has a target. */
+  rate?: boolean;
   groupStart?: boolean;
 };
 
-const LEVERAGE_COLUMNS: Column[] = [
-  { id: "ooChances", label: "0-0 Chances", value: (c) => c.ooChances, groupStart: true },
-  { id: "ooWinners", label: "0-0 Winners", value: (c) => c.ooWinners },
-  { id: "ooWin", label: "0-0 Win%", value: (c) => c.ooWin, rate: "ooWin" },
-  { id: "oneChances", label: "1-1 Chances", value: (c) => c.oneChances, groupStart: true },
-  { id: "oneWinners", label: "1-1 Winners", value: (c) => c.oneWinners },
-  { id: "oneWin", label: "1-1 Win%", value: (c) => c.oneWin, rate: "oneWin" },
-  { id: "levChances", label: "All Lev. Chances", value: (c) => c.levChances, groupStart: true },
-  { id: "levWinners", label: "All Lev. Winners", value: (c) => c.levWinners },
-  { id: "levWin", label: "All Lev. Win%", value: (c) => c.levWin, rate: "levWin" },
-  { id: "twoKChances", label: "2K Chances", value: (c) => c.twoKChances, groupStart: true },
-  { id: "twoKCS", label: "2K CS", value: (c) => c.twoKCS },
-  { id: "twoKWhiffs", label: "2K Whiffs", value: (c) => c.twoKWhiffs },
-  { id: "twoKCSW", label: "2K CSW%", value: (c) => c.twoKCSW, rate: "twoKCSW" },
+const num = (id: keyof Counts, label: string, groupStart = false): Column => ({
+  id,
+  label,
+  value: (c) => c[id] as number,
+  groupStart,
+});
+const pct = (id: keyof Counts & RateKey, label: string, groupStart = false): Column => ({
+  id,
+  label,
+  value: (c) => c[id] as number | null,
+  rate: true,
+  groupStart,
+});
+
+export const PITCH_COLUMNS: Column[] = [
+  num("pitches", "Pitches", true),
+  num("ooChances", "0-0 Chances", true),
+  num("ooWinners", "0-0 Winners"),
+  pct("ooWin", "0-0 Win%"),
+  num("oneChances", "1-1 Chances", true),
+  num("oneWinners", "1-1 Winners"),
+  pct("oneWin", "1-1 Win%"),
+  num("levChances", "All Lev. Chances", true),
+  num("levWinners", "All Lev. Winners"),
+  pct("levWin", "All Lev. Win%"),
+  num("twoKChances", "2K Chances", true),
+  num("twoKCS", "2K CS"),
+  num("twoKWhiffs", "2K Whiffs"),
+  pct("twoKCSW", "2K CSW%"),
 ];
 
-const PA_COLUMNS: Column[] = [
-  { id: "pa", label: "PA", value: (c) => c.pa, groupStart: true },
-  { id: "k", label: "K", value: (c) => c.k },
-  { id: "kPct", label: "K%", value: (c) => c.kPct, rate: "kPct" },
-  { id: "efficient", label: "Efficient PA", value: (c) => c.efficient },
-  { id: "efficientPct", label: "Efficient PA%", value: (c) => c.efficientPct, rate: "efficientPct" },
+export const PA_COLUMNS: Column[] = [
+  num("pa", "PA", true),
+  num("k", "K", true),
+  pct("kPct", "K%"),
+  num("bb", "BB"),
+  pct("bbPct", "BB%"),
+  pct("kMinusBB", "K-BB%"),
+  num("efficient", "Eff PA", true),
+  pct("efficientPct", "Eff PA%"),
+  pct("gbPct", "GB%", true),
+  pct("ldPct", "LD%"),
+  pct("fbPct", "FB%"),
+  pct("puPct", "PU%"),
+  pct("softPct", "Soft%", true),
+  pct("mediumPct", "Med%"),
+  pct("hardPct", "Hard%"),
 ];
 
 export type TableRow = {
@@ -43,29 +70,30 @@ export type TableRow = {
   counts: Counts;
 };
 
-type Sort = { column: string; desc: boolean };
+export type Sort = { column: string; desc: boolean };
+export type Level = "pitch" | "pa";
 
 /**
- * Stat table. With `sortable`, clicking a header sorts by that column (numbers high to low first,
- * names A to Z first); clicking again flips it. The total row always stays at the bottom.
- * `paColumns` off for pitch-type splits, where PA results don't belong to one pitch type.
+ * One stat table. With `sortable`, clicking a header sorts by that column (numbers high to low
+ * first, names A to Z first); clicking again flips it. The total row always stays at the bottom.
+ * Hovering a header shows how the column is worked out.
  */
 export function StatTable({
   firstColumn,
   rows,
   total,
-  paColumns = true,
+  level,
   sortable = false,
   defaultSort,
 }: {
   firstColumn: string;
   rows: TableRow[];
   total?: TableRow;
-  paColumns?: boolean;
+  level: Level;
   sortable?: boolean;
   defaultSort?: Sort;
 }) {
-  const columns = paColumns ? [...LEVERAGE_COLUMNS, ...PA_COLUMNS] : LEVERAGE_COLUMNS;
+  const columns = level === "pitch" ? PITCH_COLUMNS : PA_COLUMNS;
   const [sort, setSort] = useState<Sort | undefined>(sortable ? defaultSort : undefined);
 
   const sorted = !sort
@@ -78,7 +106,7 @@ export function StatTable({
         const col = columns.find((c) => c.id === sort.column)!;
         const va = col.value(a.counts);
         const vb = col.value(b.counts);
-        // Pitchers with no chances (blank rate) always go to the bottom.
+        // Blank rates (no chances) always go to the bottom.
         if (va === null && vb === null) return 0;
         if (va === null) return 1;
         if (vb === null) return -1;
@@ -90,27 +118,33 @@ export function StatTable({
       prev?.column === column ? { column, desc: !prev.desc } : { column, desc: column !== "name" },
     );
 
-  const header = (id: string, label: string, className?: string) => {
+  const header = (id: string, label: string, groupStart?: boolean) => {
     const active = sort?.column === id;
+    const def = DEFINITIONS[id];
+    const classes = [groupStart ? "group-start" : "", sortable ? "sortable" : "", active ? "sorted" : ""]
+      .filter(Boolean)
+      .join(" ");
     if (!sortable) {
       return (
-        <th key={id} className={className}>
-          {label}
+        <th key={id} className={classes || undefined}>
+          <Tip title={label} text={def}>
+            <span tabIndex={def ? 0 : undefined} className={def ? "has-tip" : undefined}>
+              {label}
+            </span>
+          </Tip>
         </th>
       );
     }
     return (
-      <th
-        key={id}
-        className={[className, "sortable", active ? "sorted" : ""].filter(Boolean).join(" ")}
-        aria-sort={active ? (sort!.desc ? "descending" : "ascending") : "none"}
-      >
-        <button type="button" onClick={() => clickSort(id)}>
-          {label}
-          <span className="arrow" aria-hidden="true">
-            {active ? (sort!.desc ? "↓" : "↑") : "↕"}
-          </span>
-        </button>
+      <th key={id} className={classes} aria-sort={active ? (sort!.desc ? "descending" : "ascending") : "none"}>
+        <Tip title={label} text={def} className="tip-fill">
+          <button type="button" onClick={() => clickSort(id)}>
+            <span className={def ? "has-tip" : undefined}>{label}</span>
+            <span className="arrow" aria-hidden="true">
+              {active ? (sort!.desc ? "↓" : "↑") : "↕"}
+            </span>
+          </button>
+        </Tip>
       </th>
     );
   };
@@ -122,7 +156,7 @@ export function StatTable({
         const v = col.value(r.counts);
         const cls = [
           col.groupStart ? "group-start" : "",
-          col.rate ? grade(col.rate, v) : "",
+          col.rate ? grade(col.id as RateKey, v) : "",
           sort?.column === col.id ? "sorted" : "",
         ]
           .filter(Boolean)
@@ -142,7 +176,7 @@ export function StatTable({
         <thead>
           <tr>
             {header("name", firstColumn)}
-            {columns.map((c) => header(c.id, c.label, c.groupStart ? "group-start" : undefined))}
+            {columns.map((c) => header(c.id, c.label, c.groupStart))}
           </tr>
         </thead>
         <tbody>
@@ -151,5 +185,54 @@ export function StatTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * The same rows as two tables, switched with a Pitch Level / Plate Appearance Level toggle.
+ * Each table keeps its own sort while you switch back and forth.
+ */
+export function LevelTables({
+  title,
+  firstColumn,
+  rows,
+  total,
+  sortable = false,
+  defaultSort,
+}: {
+  title?: string;
+  firstColumn: string;
+  rows: TableRow[];
+  total?: TableRow;
+  sortable?: boolean;
+  defaultSort?: Partial<Record<Level, Sort>>;
+}) {
+  const [level, setLevel] = useState<Level>("pitch");
+  return (
+    <>
+      <div className="table-head">
+        {title ? <h2>{title}</h2> : <span />}
+        <div className="seg" role="group" aria-label="Table level">
+          <button type="button" className={level === "pitch" ? "on" : ""} aria-pressed={level === "pitch"} onClick={() => setLevel("pitch")}>
+            Pitch Level
+          </button>
+          <button type="button" className={level === "pa" ? "on" : ""} aria-pressed={level === "pa"} onClick={() => setLevel("pa")}>
+            Plate Appearance Level
+          </button>
+        </div>
+      </div>
+      {(["pitch", "pa"] as const).map((l) => (
+        <div key={l} hidden={l !== level}>
+          <StatTable
+            firstColumn={firstColumn}
+            rows={rows}
+            total={total}
+            level={l}
+            sortable={sortable}
+            defaultSort={defaultSort?.[l]}
+          />
+        </div>
+      ))}
+    </>
   );
 }

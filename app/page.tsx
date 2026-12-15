@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadPitches } from "@/lib/sheet";
 import { count, groupBy, slug } from "@/lib/metrics";
-import { Cards, Definitions, Legend, Notices, StatTable, formatDate } from "@/components/Stats";
+import { Cards, LevelTables, Legend, Notices, formatDate } from "@/components/Stats";
 
 // Read the sheet on every visit so new pitches show up on refresh.
 export const dynamic = "force-dynamic";
@@ -40,21 +40,23 @@ export default async function SeasonPage() {
 
       <Cards counts={season} />
 
-      <h2>Leaderboard</h2>
       {rows.length === 0 ? (
-        <p className="empty">No pitches in the sheet yet.</p>
+        <>
+          <h2>Leaderboard</h2>
+          <p className="empty">No pitches in the sheet yet.</p>
+        </>
       ) : (
-        <StatTable
+        <LevelTables
+          title="Leaderboard"
           firstColumn="Pitcher"
           rows={rows}
           total={rows.length > 1 ? { key: "__team", label: "Team", counts: season } : undefined}
           sortable
-          defaultSort={{ column: "levWin", desc: true }}
+          defaultSort={{ pitch: { column: "levWin", desc: true }, pa: { column: "kMinusBB", desc: true } }}
         />
       )}
       <p className="legend">Click a column header to sort.</p>
       <Legend />
-      <Definitions />
     </>
   );
 }

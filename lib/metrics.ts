@@ -36,6 +36,7 @@ export function isEfficientPA(p: Pitch): boolean {
 
 export type Counts = {
   pitches: number;
+  // count-specific (credited pitch by pitch)
   ooChances: number;
   ooWinners: number;
   ooWin: number | null;
@@ -45,28 +46,52 @@ export type Counts = {
   levChances: number;
   levWinners: number;
   levWin: number | null;
+  strikes: number;
+  strikePct: number | null;
+  preTwoKPitches: number;
+  preTwoKStrikes: number;
+  preTwoKStrikePct: number | null;
   twoKChances: number;
   twoKCS: number;
   twoKWhiffs: number;
   twoKCSW: number | null;
+  // plate appearance level (credited to the pitcher who threw the last pitch)
   pa: number;
   k: number;
   kPct: number | null;
-  efficient: number;
-  efficientPct: number | null;
-  strikes: number;
-  strikePct: number | null;
   bb: number;
   bbPct: number | null;
+  kMinusBB: number | null;
+  efficient: number;
+  efficientPct: number | null;
+  bip: number;
+  gb: number;
+  ld: number;
+  fb: number;
+  pu: number;
+  gbPct: number | null;
+  ldPct: number | null;
+  fbPct: number | null;
+  puPct: number | null;
+  soft: number;
+  medium: number;
+  hard: number;
+  softPct: number | null;
+  mediumPct: number | null;
+  hardPct: number | null;
 };
 
 const rate = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
 
 export function count(pitches: Pitch[]): Counts {
-  let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0;
-  let twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, pa = 0, k = 0, efficient = 0, strikes = 0, bb = 0;
+  let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0, strikes = 0;
+  let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0;
+  let pa = 0, k = 0, bb = 0, efficient = 0;
+  let bip = 0, gb = 0, ld = 0, fb = 0, pu = 0, soft = 0, medium = 0, hard = 0;
+
   for (const p of pitches) {
-    if (STRIKE_RESULTS.has(p.pitch_result)) strikes++;
+    const strike = STRIKE_RESULTS.has(p.pitch_result);
+    if (strike) strikes++;
     if (p.balls === 0 && p.strikes === 0) {
       ooChances++;
       if (isWin(p)) ooWinners++;
@@ -74,7 +99,10 @@ export function count(pitches: Pitch[]): Counts {
       oneChances++;
       if (isWin(p)) oneWinners++;
     }
-    if (p.strikes === 2) {
+    if (p.strikes < 2) {
+      preTwoKPitches++;
+      if (strike) preTwoKStrikes++;
+    } else {
       twoKChances++;
       if (p.pitch_result === "called_strike") twoKCS++;
       if (p.pitch_result === "swinging_strike") twoKWhiffs++;
@@ -84,10 +112,22 @@ export function count(pitches: Pitch[]): Counts {
       if (p.pa_result === "strikeout") k++;
       if (p.pa_result === "walk") bb++;
       if (isEfficientPA(p)) efficient++;
+      if (p.pitch_result === "in_play") {
+        bip++;
+        if (p.bbe_type === "ground_ball") gb++;
+        else if (p.bbe_type === "line_drive") ld++;
+        else if (p.bbe_type === "fly_ball") fb++;
+        else if (p.bbe_type === "popup") pu++;
+        if (p.contact_quality === "soft") soft++;
+        else if (p.contact_quality === "medium") medium++;
+        else if (p.contact_quality === "hard") hard++;
+      }
     }
   }
   const levChances = ooChances + oneChances;
   const levWinners = ooWinners + oneWinners;
+  const kPct = rate(k, pa);
+  const bbPct = rate(bb, pa);
   return {
     pitches: pitches.length,
     ooChances,
@@ -99,48 +139,125 @@ export function count(pitches: Pitch[]): Counts {
     levChances,
     levWinners,
     levWin: rate(levWinners, levChances),
+    strikes,
+    strikePct: rate(strikes, pitches.length),
+    preTwoKPitches,
+    preTwoKStrikes,
+    preTwoKStrikePct: rate(preTwoKStrikes, preTwoKPitches),
     twoKChances,
     twoKCS,
     twoKWhiffs,
     twoKCSW: rate(twoKCS + twoKWhiffs, twoKChances),
     pa,
     k,
-    kPct: rate(k, pa),
+    kPct,
+    bb,
+    bbPct,
+    kMinusBB: kPct === null || bbPct === null ? null : kPct - bbPct,
     efficient,
     efficientPct: rate(efficient, pa),
-    strikes,
-    strikePct: rate(strikes, pitches.length),
-    bb,
-    bbPct: rate(bb, pa),
+    bip,
+    gb,
+    ld,
+    fb,
+    pu,
+    gbPct: rate(gb, bip),
+    ldPct: rate(ld, bip),
+    fbPct: rate(fb, bip),
+    puPct: rate(pu, bip),
+    soft,
+    medium,
+    hard,
+    softPct: rate(soft, bip),
+    mediumPct: rate(medium, bip),
+    hardPct: rate(hard, bip),
   };
 }
 
 // ---------------------------------------------------------------------------
-// Thresholds (green at or above the first number, yellow at or above the second, else red)
+// Targets: green at or above `green`, amber at or above `yellow`, else red.
+// Rates not listed here are shown uncolored.
 // ---------------------------------------------------------------------------
 
-export type RateKey = "ooWin" | "oneWin" | "levWin" | "strikePct" | "twoKCSW" | "kPct" | "bbPct" | "efficientPct";
+export type RateKey =
+  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW"
+  | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
+  | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
-/** Headline rates in card order. Green at or above `green`, amber at or above `yellow`, else red.
- *  Rates without targets are shown uncolored. */
-export const RATES: { key: RateKey; label: string; green?: number; yellow?: number }[] = [
-  { key: "ooWin", label: "0-0 Win%", green: 65, yellow: 50 },
-  { key: "oneWin", label: "1-1 Win%", green: 65, yellow: 50 },
-  { key: "levWin", label: "All Lev. Win%", green: 65, yellow: 50 },
-  { key: "strikePct", label: "Strike %" },
-  { key: "twoKCSW", label: "2K CSW%", green: 35, yellow: 25 },
-  { key: "kPct", label: "K%", green: 25, yellow: 20 },
-  { key: "bbPct", label: "BB %" },
-  { key: "efficientPct", label: "Efficient PA%", green: 60, yellow: 50 },
-];
+export const TARGETS: Partial<Record<RateKey, { green: number; yellow: number }>> = {
+  ooWin: { green: 65, yellow: 50 },
+  oneWin: { green: 65, yellow: 50 },
+  levWin: { green: 65, yellow: 50 },
+  twoKCSW: { green: 35, yellow: 25 },
+  kPct: { green: 25, yellow: 20 },
+  efficientPct: { green: 60, yellow: 50 },
+};
 
 export function grade(key: RateKey, value: number | null): "good" | "ok" | "bad" | "" {
-  const t = RATES.find((r) => r.key === key);
-  if (value === null || !t || t.green === undefined || t.yellow === undefined) return "";
+  const t = TARGETS[key];
+  if (value === null || !t) return "";
   return value >= t.green ? "good" : value >= t.yellow ? "ok" : "bad";
 }
 
-export const fmtRate = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
+/** The tiles across the top, in order. */
+export const TILES: { key: RateKey; label: string; detail: (c: Counts) => string }[] = [
+  { key: "ooWin", label: "0-0 Win%", detail: (c) => `${c.ooWinners} of ${c.ooChances}` },
+  { key: "oneWin", label: "1-1 Win%", detail: (c) => `${c.oneWinners} of ${c.oneChances}` },
+  { key: "levWin", label: "All Lev. Win%", detail: (c) => `${c.levWinners} of ${c.levChances}` },
+  { key: "strikePct", label: "Strike %", detail: (c) => `${c.strikes} of ${c.pitches}` },
+  { key: "preTwoKStrikePct", label: "Pre-2K Strike %", detail: (c) => `${c.preTwoKStrikes} of ${c.preTwoKPitches}` },
+  { key: "twoKCSW", label: "2K CSW%", detail: (c) => `${c.twoKCS + c.twoKWhiffs} of ${c.twoKChances}` },
+  { key: "kPct", label: "K%", detail: (c) => `${c.k} of ${c.pa} PA` },
+  { key: "bbPct", label: "BB %", detail: (c) => `${c.bb} of ${c.pa} PA` },
+  { key: "efficientPct", label: "Efficient PA%", detail: (c) => `${c.efficient} of ${c.pa} PA` },
+];
+
+// ---------------------------------------------------------------------------
+// Definitions, shown when hovering a tile or a column header
+// ---------------------------------------------------------------------------
+
+const STRIKE = "called strike, swinging strike, foul or ball in play";
+const target = (key: RateKey) => {
+  const t = TARGETS[key];
+  return t ? ` Target: ${t.green}%+ green, ${t.yellow}%+ amber.` : "";
+};
+
+export const DEFINITIONS: Record<string, string> = {
+  pitches: "Pitches thrown.",
+  ooChances: "Pitches thrown in a 0-0 count.",
+  ooWinners: `0-0 pitches that were a ${STRIKE}.`,
+  ooWin: "0-0 Winners ÷ 0-0 Chances." + target("ooWin"),
+  oneChances: "Pitches thrown in a 1-1 count.",
+  oneWinners: `1-1 pitches that were a ${STRIKE}.`,
+  oneWin: "1-1 Winners ÷ 1-1 Chances." + target("oneWin"),
+  levChances: "0-0 Chances + 1-1 Chances.",
+  levWinners: "0-0 Winners + 1-1 Winners.",
+  levWin: "All Lev. Winners ÷ All Lev. Chances." + target("levWin"),
+  strikePct: `Strikes ÷ pitches. A strike is a ${STRIKE}.`,
+  preTwoKStrikePct: `Strikes ÷ pitches thrown with 0 or 1 strike. A strike is a ${STRIKE}.`,
+  twoKChances: "Pitches thrown with two strikes.",
+  twoKCS: "Called strikes thrown with two strikes.",
+  twoKWhiffs: "Swinging strikes thrown with two strikes.",
+  twoKCSW: "(2K CS + 2K Whiffs) ÷ 2K Chances." + target("twoKCSW"),
+  pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
+  k: "Strikeouts.",
+  kPct: "K ÷ PA." + target("kPct"),
+  bb: "Walks. Hit-by-pitches are not walks.",
+  bbPct: "BB ÷ PA.",
+  kMinusBB: "K% − BB%.",
+  efficient:
+    "PAs ending in a strikeout on the 3rd or 4th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
+  efficientPct: "Eff PA ÷ PA." + target("efficientPct"),
+  gbPct: "Ground balls ÷ balls in play.",
+  ldPct: "Line drives ÷ balls in play.",
+  fbPct: "Fly balls ÷ balls in play.",
+  puPct: "Popups ÷ balls in play.",
+  softPct: "Soft contact ÷ balls in play.",
+  mediumPct: "Medium contact ÷ balls in play.",
+  hardPct: "Hard contact ÷ balls in play.",
+};
+
+export const fmtRate = (v: number | null, digits = 1) => (v === null ? "—" : `${v.toFixed(digits)}%`);
 
 // ---------------------------------------------------------------------------
 // Grouping
