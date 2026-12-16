@@ -57,6 +57,8 @@ export type Counts = {
   twoKCSW: number | null;
   swStr: number;
   swStrPct: number | null;
+  swings: number;
+  whiffPct: number | null;
   // plate appearance level (credited to the pitcher who threw the last pitch)
   pa: number;
   k: number;
@@ -87,7 +89,7 @@ const rate = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
 
 export function count(pitches: Pitch[]): Counts {
   let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0, strikes = 0;
-  let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, swStr = 0;
+  let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, swStr = 0, swings = 0;
   let pa = 0, k = 0, bb = 0, efficient = 0;
   let bip = 0, gb = 0, ld = 0, fb = 0, pu = 0, soft = 0, medium = 0, hard = 0;
 
@@ -95,6 +97,7 @@ export function count(pitches: Pitch[]): Counts {
     const strike = STRIKE_RESULTS.has(p.pitch_result);
     if (strike) strikes++;
     if (p.pitch_result === "swinging_strike") swStr++;
+    if (p.pitch_result === "swinging_strike" || p.pitch_result === "foul" || p.pitch_result === "in_play") swings++;
     if (p.balls === 0 && p.strikes === 0) {
       ooChances++;
       if (isWin(p)) ooWinners++;
@@ -153,6 +156,8 @@ export function count(pitches: Pitch[]): Counts {
     twoKCSW: rate(twoKCS + twoKWhiffs, twoKChances),
     swStr,
     swStrPct: rate(swStr, pitches.length),
+    swings,
+    whiffPct: rate(swStr, swings),
     pa,
     k,
     kPct,
@@ -188,7 +193,7 @@ export function count(pitches: Pitch[]): Counts {
 // ---------------------------------------------------------------------------
 
 export type RateKey =
-  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW" | "swStrPct"
+  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW" | "swStrPct" | "whiffPct"
   | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
   | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
@@ -295,6 +300,7 @@ export const DEFINITIONS: Record<string, string> = {
   twoKChances: "Pitches thrown with two strikes.",
   twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K P." + target("twoKCSW"),
   swStrPct: "Swinging strikes ÷ pitches." + target("swStrPct"),
+  whiffPct: "Swinging strikes ÷ swings (swinging strikes + fouls + balls in play).",
   pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
   k: "Strikeouts.",
   kPct: "K ÷ PA." + target("kPct"),

@@ -10,6 +10,8 @@ type Column = {
   value: (c: Counts) => number | null;
   /** Shown as a percentage, colored when it has a target. */
   rate?: boolean;
+  /** Show as a plain percentage even if the rate has a benchmark. */
+  noShade?: boolean;
   groupStart?: boolean;
 };
 
@@ -39,6 +41,12 @@ export const PITCH_COLUMNS: Column[] = [
   pct("preTwoKStrikePct", "Pre-2K Strike %"),
   num("twoKChances", "2K P", true),
   pct("twoKCSW", "2K CSW %"),
+];
+
+/** Extra pitch-level columns shown on the player page only (unshaded for now). */
+export const PLAYER_PITCH_EXTRAS: Column[] = [
+  { ...pct("whiffPct", "Whiff %", true), noShade: true },
+  { ...pct("swStrPct", "SwStr %"), noShade: true },
 ];
 
 export const PA_COLUMNS: Column[] = [
@@ -84,15 +92,18 @@ export function StatTable({
   level,
   sortable = false,
   defaultSort,
+  pitchExtras = false,
 }: {
   firstColumn: string;
   rows: TableRow[];
   total?: TableRow;
   level: Level;
+  /** Add Whiff % and SwStr % to the pitch-level columns. */
+  pitchExtras?: boolean;
   sortable?: boolean;
   defaultSort?: Sort;
 }) {
-  const columns = level === "pitch" ? PITCH_COLUMNS : PA_COLUMNS;
+  const columns = level === "pitch" ? (pitchExtras ? [...PITCH_COLUMNS, ...PLAYER_PITCH_EXTRAS] : PITCH_COLUMNS) : PA_COLUMNS;
   const [sort, setSort] = useState<Sort | undefined>(sortable ? defaultSort : undefined);
 
   const sorted = !sort
@@ -159,7 +170,7 @@ export function StatTable({
         const cls = [col.groupStart ? "group-start" : "", sort?.column === col.id ? "sorted" : ""]
           .filter(Boolean)
           .join(" ");
-        const bg = col.rate ? shade(col.id as RateKey, r.counts) : undefined;
+        const bg = col.rate && !col.noShade ? shade(col.id as RateKey, r.counts) : undefined;
         return (
           <td key={col.id} className={cls || undefined} style={bg ? { background: bg } : undefined}>
             {col.rate ? fmtRate(v) : v}
@@ -199,6 +210,7 @@ export function LevelTables({
   total,
   sortable = false,
   defaultSort,
+  pitchExtras = false,
 }: {
   title?: string;
   /** Shown on the left above the table, in place of a title. */
@@ -208,6 +220,7 @@ export function LevelTables({
   total?: TableRow;
   sortable?: boolean;
   defaultSort?: Partial<Record<Level, Sort>>;
+  pitchExtras?: boolean;
 }) {
   const [level, setLevel] = useState<Level>("pitch");
   return (
@@ -230,6 +243,7 @@ export function LevelTables({
             rows={rows}
             total={total}
             level={l}
+            pitchExtras={pitchExtras}
             sortable={sortable}
             defaultSort={defaultSort?.[l]}
           />

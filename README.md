@@ -19,6 +19,7 @@ All of them are worked out from the pitch rows on every page load.
 | 1-1 Win % | The same, for 1-1 pitches |
 | All Lev. Win % | 0-0 and 1-1 combined |
 | 2K CSW % | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
+| Whiff % | Swinging strikes ÷ swings (swinging strikes + fouls + balls in play). Player page tables only, unshaded |
 | K % | Strikeouts ÷ plate appearances |
 | Efficient PA % | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 

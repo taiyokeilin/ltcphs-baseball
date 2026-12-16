@@ -60,6 +60,7 @@ export default function SideTables({
           total={empty ? undefined : totals[side]}
           sortable
           defaultSort={{ pitch: defaultSort, pa: defaultSort }}
+          pitchExtras
         />
         {empty && <p className="empty">No pitches against {side === "L" ? "left" : "right"}-handed hitters yet.</p>}
       </>
@@ -77,6 +78,7 @@ export default function SideTables({
           rows={rows[side]}
           total={totals[side]}
           level="pitch"
+          pitchExtras
           sortable
           defaultSort={defaultSort}
         />
