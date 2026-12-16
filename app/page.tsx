@@ -55,7 +55,7 @@ export default async function SeasonPage() {
           defaultSort={{ pitch: { column: "levWin", desc: true }, pa: { column: "kMinusBB", desc: true } }}
         />
       )}
-      <p className="legend">Click a column header to sort.</p>
+      <p className="legend">Click a column header to sort. Click a pitcher&apos;s name to view his player page.</p>
       <Legend />
     </>
   );
