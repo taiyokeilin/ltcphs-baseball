@@ -162,8 +162,15 @@ export default async function PitcherPage({
         {name}
         {player?.number && <span className="jersey"> #{player.number}</span>}
       </h1>
-      {player && (player.throwing_hand || player.class) && (
-        <p className="player-info">{[player.throwing_hand, player.class].filter(Boolean).join(" - ")}</p>
+      {player && (player.hand || player.class) && (
+        <p className="player-info">
+          {[
+            player.hand ? `${player.hand}HP` : player.throwing_hand,
+            player.class ? player.class.charAt(0).toUpperCase() + player.class.slice(1).toLowerCase() : "",
+          ]
+            .filter(Boolean)
+            .join(" - ")}
+        </p>
       )}
       <p className="lede">
         {gameRows.length} game{gameRows.length === 1 ? "" : "s"} · {season.pa} batters · {season.pitches} pitches

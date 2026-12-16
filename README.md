@@ -61,10 +61,11 @@ A second tab, `Player Lookup Table`, holds one row per pitcher with the columns
 
 ```
 Player Name #number
-throwing_hand - class
+RHP - Senior
 ```
 
-`throwing_hand` (R / L, or Right / Left) sets which side is arm side in the zone heatmap.
+`throwing_hand` is `right` or `left` (shown as RHP or LHP) and sets which side is arm side in
+the zone heatmap. `class` is `freshman`, `sophomore`, `junior`, or `senior`, shown capitalized.
 Names are matched to the `pitcher` column ignoring capitals and extra spaces. If a name has
 rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
 are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
