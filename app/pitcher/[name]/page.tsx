@@ -6,6 +6,7 @@ import type { Pitch } from "@/lib/types";
 import { Cards, Legend, Notices, formatDate, type TableRow } from "@/components/Stats";
 import SideTables, { type Side } from "@/components/SideTables";
 import RadarCard, { type RadarPoint } from "@/components/RadarCard";
+import Arsenal from "@/components/Arsenal";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 
 export const dynamic = "force-dynamic";
@@ -129,8 +130,10 @@ export default async function PitcherPage({
         {gameRows.length} game{gameRows.length === 1 ? "" : "s"} · {season.pa} batters · {season.pitches} pitches
       </p>
 
+      <Cards counts={season} />
+
       <div className="overview">
-        <Cards counts={season} />
+        <Arsenal pitches={mine} />
         <RadarCard points={radar} />
       </div>
 

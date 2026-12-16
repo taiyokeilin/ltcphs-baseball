@@ -22,8 +22,8 @@ All of them are worked out from the pitch rows on every page load.
 | K% | Strikeouts ÷ plate appearances |
 | Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 
-Shading: each benchmarked rate is white at its target, shades toward pale blue up to its
-"very good" mark and toward pale red down to its "too low" mark (too high for BB%), and stays
+Shading: each benchmarked rate is white at its target, shades toward pale red up to its
+"very good" mark and toward pale blue down to its "too low" mark (too high for BB%), and stays
 at full shade past either. Rates with fewer than 10 pitches (or 5 PA) behind them are shaded at
 half strength. Benchmarks live in `BENCHMARKS` in `lib/metrics.ts`:
 

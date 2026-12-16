@@ -24,13 +24,8 @@ export { StatTable, LevelTables, type TableRow } from "./StatTable";
 export function Legend() {
   return (
     <div className="legend">
-      <span className="scale" aria-hidden="true">
-        <span>Too low</span>
-        <span className="bar" />
-        <span>Very good</span>
-      </span>
-      <span>White = target met. Lighter shading = small sample (under {MIN_PITCHES} pitches or {MIN_PA} PA).</span>
       <span>Hover over a tile or column header to see how it&apos;s calculated.</span>
+      <span>White = target met. Lighter shading = small sample (under {MIN_PITCHES} pitches or {MIN_PA} PA).</span>
     </div>
   );
 }
