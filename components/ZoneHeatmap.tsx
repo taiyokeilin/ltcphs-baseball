@@ -18,39 +18,55 @@ export type ZonePitch = {
 };
 
 type Row = "high" | "middle" | "low";
-type Cell = { id: string; inZone: boolean; row: Row; side: Side; x: number; y: number; w: number; h: number };
+type Cell = { id: string; inZone: boolean; row: Row; side: Side; points: string; cx: number; cy: number };
 
 // ---------------------------------------------------------------------------
-// Geometry (SVG units). Catcher's view: for a right-handed pitcher arm side is on the left.
-// The zone's vertical lines run the full height of the outer box and its top and bottom
-// lines run out to the sides, so the out-of-zone corners are wider than high/low middle.
+// Geometry (SVG units). Pitcher's view: for a right-handed pitcher arm side is on the right.
+// The zone's inner lines run out to the edges of the outer box, so each out-of-zone corner
+// is an L: the space above (or below) the zone's outer third plus the space beside its top
+// (or bottom) third.
 // ---------------------------------------------------------------------------
 const O = { x: 20, y: 16, w: 280, h: 320 }; // outer box
 const Z = { x: 75, y: 81, w: 170, h: 190 }; // strike zone
 const zx = [Z.x, Z.x + Z.w / 3, Z.x + (2 * Z.w) / 3, Z.x + Z.w];
 const zy = [Z.y, Z.y + Z.h / 3, Z.y + (2 * Z.h) / 3, Z.y + Z.h];
+const OR = O.x + O.w; // outer right
+const OB = O.y + O.h; // outer bottom
 const ROWS: Row[] = ["high", "middle", "low"];
 
+const rect = (x1: number, y1: number, x2: number, y2: number) => `${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`;
+const poly = (...pts: [number, number][]) => pts.map(([x, y]) => `${x},${y}`).join(" ");
+
 function cells(hand: Hand): Cell[] {
-  // Left-to-right sides depend on throwing hand.
-  const cols: Side[] = hand === "R" ? ["arm", "middle", "glove"] : ["glove", "middle", "arm"];
+  // Left-to-right sides depend on throwing hand (pitcher's view).
+  const cols: Side[] = hand === "R" ? ["glove", "middle", "arm"] : ["arm", "middle", "glove"];
   const out: Cell[] = [];
   // nine in-zone cells
   ROWS.forEach((row, r) =>
     cols.forEach((side, c) =>
-      out.push({ id: `in-${row}-${side}`, inZone: true, row, side, x: zx[c], y: zy[r], w: zx[c + 1] - zx[c], h: zy[r + 1] - zy[r] }),
+      out.push({
+        id: `in-${row}-${side}`,
+        inZone: true,
+        row,
+        side,
+        points: rect(zx[c], zy[r], zx[c + 1], zy[r + 1]),
+        cx: (zx[c] + zx[c + 1]) / 2,
+        cy: (zy[r] + zy[r + 1]) / 2,
+      }),
     ),
   );
-  // eight out-of-zone cells
-  const top = { y: O.y, h: Z.y - O.y };
-  const bottom = { y: Z.y + Z.h, h: O.y + O.h - (Z.y + Z.h) };
-  for (const [row, band] of [["high", top], ["low", bottom]] as const) {
-    out.push({ id: `out-${row}-${cols[0]}`, inZone: false, row, side: cols[0], x: O.x, y: band.y, w: zx[1] - O.x, h: band.h });
-    out.push({ id: `out-${row}-middle`, inZone: false, row, side: "middle", x: zx[1], y: band.y, w: zx[2] - zx[1], h: band.h });
-    out.push({ id: `out-${row}-${cols[2]}`, inZone: false, row, side: cols[2], x: zx[2], y: band.y, w: O.x + O.w - zx[2], h: band.h });
-  }
-  out.push({ id: `out-middle-${cols[0]}`, inZone: false, row: "middle", side: cols[0], x: O.x, y: Z.y, w: Z.x - O.x, h: Z.h });
-  out.push({ id: `out-middle-${cols[2]}`, inZone: false, row: "middle", side: cols[2], x: Z.x + Z.w, y: Z.y, w: O.x + O.w - (Z.x + Z.w), h: Z.h });
+  const [L, , R] = cols;
+  // top and bottom middle
+  out.push({ id: "out-high-middle", inZone: false, row: "high", side: "middle", points: rect(zx[1], O.y, zx[2], Z.y), cx: (zx[1] + zx[2]) / 2, cy: (O.y + Z.y) / 2 });
+  out.push({ id: "out-low-middle", inZone: false, row: "low", side: "middle", points: rect(zx[1], Z.y + Z.h, zx[2], OB), cx: (zx[1] + zx[2]) / 2, cy: (Z.y + Z.h + OB) / 2 });
+  // left and right middle
+  out.push({ id: `out-middle-${L}`, inZone: false, row: "middle", side: L, points: rect(O.x, zy[1], Z.x, zy[2]), cx: (O.x + Z.x) / 2, cy: (zy[1] + zy[2]) / 2 });
+  out.push({ id: `out-middle-${R}`, inZone: false, row: "middle", side: R, points: rect(Z.x + Z.w, zy[1], OR, zy[2]), cx: (Z.x + Z.w + OR) / 2, cy: (zy[1] + zy[2]) / 2 });
+  // four L-shaped corners; the label sits in the square corner piece
+  out.push({ id: `out-high-${L}`, inZone: false, row: "high", side: L, points: poly([O.x, O.y], [zx[1], O.y], [zx[1], Z.y], [Z.x, Z.y], [Z.x, zy[1]], [O.x, zy[1]]), cx: (O.x + Z.x) / 2, cy: (O.y + Z.y) / 2 });
+  out.push({ id: `out-high-${R}`, inZone: false, row: "high", side: R, points: poly([zx[2], O.y], [OR, O.y], [OR, zy[1]], [Z.x + Z.w, zy[1]], [Z.x + Z.w, Z.y], [zx[2], Z.y]), cx: (Z.x + Z.w + OR) / 2, cy: (O.y + Z.y) / 2 });
+  out.push({ id: `out-low-${L}`, inZone: false, row: "low", side: L, points: poly([O.x, zy[2]], [Z.x, zy[2]], [Z.x, Z.y + Z.h], [zx[1], Z.y + Z.h], [zx[1], OB], [O.x, OB]), cx: (O.x + Z.x) / 2, cy: (Z.y + Z.h + OB) / 2 });
+  out.push({ id: `out-low-${R}`, inZone: false, row: "low", side: R, points: poly([Z.x + Z.w, zy[2]], [OR, zy[2]], [OR, OB], [zx[2], OB], [zx[2], Z.y + Z.h], [Z.x + Z.w, Z.y + Z.h]), cx: (Z.x + Z.w + OR) / 2, cy: (Z.y + Z.h + OB) / 2 });
   return out;
 }
 
@@ -66,10 +82,6 @@ function cellId(p: ZonePitch): string | null {
 // ---------------------------------------------------------------------------
 const COUNTS = [
   { id: "all", label: "All counts", test: () => true },
-  { id: "first", label: "First pitch (0-0)", test: (p: ZonePitch) => p.balls === 0 && p.strikes === 0 },
-  { id: "ahead", label: "Pitcher ahead", test: (p: ZonePitch) => p.strikes > p.balls },
-  { id: "even", label: "Even", test: (p: ZonePitch) => p.strikes === p.balls },
-  { id: "behind", label: "Pitcher behind", test: (p: ZonePitch) => p.balls > p.strikes },
   { id: "pre2k", label: "Pre-2K (0 or 1 strike)", test: (p: ZonePitch) => p.strikes < 2 },
   { id: "2k", label: "2K (2 strikes)", test: (p: ZonePitch) => p.strikes === 2 },
 ] as const;
@@ -146,8 +158,8 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
     );
   })();
 
-  const leftLabel = hand === "R" ? "Arm side" : "Glove side";
-  const rightLabel = hand === "R" ? "Glove side" : "Arm side";
+  const leftLabel = hand === "R" ? "Glove side" : "Arm side";
+  const rightLabel = hand === "R" ? "Arm side" : "Glove side";
 
   return (
     <div className="heatmap">
@@ -183,13 +195,14 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
           return (
             <g
               key={c.id}
+              data-cell={c.id}
               onMouseMove={(e) => setHover({ id: c.id, x: e.clientX, y: e.clientY })}
               onMouseLeave={() => setHover(null)}
             >
-              <rect x={c.x} y={c.y} width={c.w} height={c.h} fill={fill(t)} stroke="#d1d5db" strokeWidth={1} />
+              <polygon points={c.points} fill={fill(t)} stroke="#d1d5db" strokeWidth={1} />
               <text
-                x={c.x + c.w / 2}
-                y={c.y + c.h / 2}
+                x={c.cx}
+                y={c.cy}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={c.inZone ? 14 : 13}
@@ -214,7 +227,7 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
       <div className="caption">
         {total === 0
           ? "No pitches match these filters."
-          : `${total} pitch${total === 1 ? "" : "es"} · catcher's view · ${hand === "R" ? "RHP" : "LHP"}`}
+          : `${total} pitch${total === 1 ? "" : "es"} · pitcher's view · ${hand === "R" ? "RHP" : "LHP"}`}
         {unplaced > 0 && ` · ${unplaced} without a location`}
       </div>
       {tip}
