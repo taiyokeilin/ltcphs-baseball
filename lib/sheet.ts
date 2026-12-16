@@ -1,7 +1,8 @@
 import "server-only";
 import { JWT } from "google-auth-library";
-import type { Game, LoadResult, Pitch } from "./types";
+import type { Game, LoadResult, Pitch, Player } from "./types";
 import sample from "@/data/sample.json";
+import samplePlayers from "@/data/sample-players.json";
 
 const NUMERIC = new Set(["inning", "balls", "strikes", "outs", "is_in_zone", "is_executed"]);
 const REQUIRED = ["date", "game_id", "opponent", "pitcher", "balls", "strikes", "pitch_type", "pitch_result", "pa_result"];
@@ -26,7 +27,8 @@ function credentials(): { email: string; key: string } | null {
   return null;
 }
 
-async function readSheet(): Promise<string[][]> {
+/** Read columns A–Z of one tab (or the first tab when `tab` is blank). */
+async function readSheet(tab = process.env.GOOGLE_SHEET_TAB): Promise<string[][]> {
   const creds = credentials();
   const id = process.env.GOOGLE_SHEET_ID!;
   const client = new JWT({
@@ -34,7 +36,6 @@ async function readSheet(): Promise<string[][]> {
     key: creds!.key,
     scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
   });
-  const tab = process.env.GOOGLE_SHEET_TAB;
   const range = tab ? `'${tab.replace(/'/g, "''")}'!A:Z` : "A:Z"; // no tab name = first tab
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(range)}`;
   try {
@@ -48,6 +49,7 @@ async function readSheet(): Promise<string[][]> {
       );
     }
     if (status === 404) throw new Error("Sheet not found (404). Check GOOGLE_SHEET_ID and GOOGLE_SHEET_TAB.");
+    if (status === 400 && tab) throw new Error(`There's no tab named "${tab}" in the sheet.`);
     throw err;
   }
 }
@@ -118,3 +120,65 @@ export async function loadPitches(): Promise<LoadResult> {
   const { pitches, games } = order(parse(values, warnings));
   return { pitches, games, source: useSample ? "sample" : "sheet", warnings };
 }
+
+// ---------------------------------------------------------------------------
+// Player Lookup Table: name, class, throwing_hand, number, season_year
+// ---------------------------------------------------------------------------
+
+export const PLAYERS_TAB = process.env.GOOGLE_PLAYERS_TAB || "Player Lookup Table";
+
+const key = (name: string) => name.trim().toLowerCase();
+
+/** "R", "RHP", "Right" → "R"; "L", "LHP", "Left" → "L"; anything else → null. */
+function handOf(value: string): "R" | "L" | null {
+  const v = value.trim().toUpperCase();
+  if (v.startsWith("R")) return "R";
+  if (v.startsWith("L")) return "L";
+  return null;
+}
+
+/**
+ * Players by name (case and extra spaces ignored). When a name appears for more than one
+ * season, the row with the latest season_year wins. If the tab can't be read, the pages
+ * still load without it and say why.
+ */
+export async function loadPlayers(): Promise<{ players: Map<string, Player>; warnings: string[] }> {
+  const warnings: string[] = [];
+  const players = new Map<string, Player>();
+  const configured = Boolean(process.env.GOOGLE_SHEET_ID && credentials());
+  let values: string[][];
+  try {
+    values =
+      process.env.USE_SAMPLE_DATA === "true" || !configured
+        ? (samplePlayers.values as string[][])
+        : await readSheet(PLAYERS_TAB);
+  } catch (e) {
+    warnings.push(`Couldn't read the "${PLAYERS_TAB}" tab, so pitchers are treated as right-handed: ${(e as Error).message}`);
+    return { players, warnings };
+  }
+  if (values.length === 0) return { players, warnings };
+
+  const header = values[0].map((h) => String(h).trim().toLowerCase());
+  const col = (name: string) => header.indexOf(name);
+  const missing = ["name", "throwing_hand"].filter((c) => col(c) < 0);
+  if (missing.length) warnings.push(`The "${PLAYERS_TAB}" tab is missing: ${missing.join(", ")}.`);
+  const cell = (row: string[], name: string) => (col(name) >= 0 ? String(row[col(name)] ?? "").trim() : "");
+
+  for (const row of values.slice(1)) {
+    const name = cell(row, "name");
+    if (!name) continue;
+    const player: Player = {
+      name,
+      class: cell(row, "class"),
+      throwing_hand: cell(row, "throwing_hand"),
+      hand: handOf(cell(row, "throwing_hand")),
+      number: cell(row, "number"),
+      season_year: cell(row, "season_year"),
+    };
+    const existing = players.get(key(name));
+    if (!existing || Number(player.season_year) >= Number(existing.season_year)) players.set(key(name), player);
+  }
+  return { players, warnings };
+}
+
+export const findPlayer = (players: Map<string, Player>, name: string) => players.get(key(name));

@@ -33,3 +33,13 @@ export type LoadResult = {
   source: "sheet" | "sample";
   warnings: string[];
 };
+
+/** One row of the Player Lookup Table tab. */
+export type Player = {
+  name: string;
+  class: string;
+  throwing_hand: string; // as written in the sheet, e.g. "R"
+  hand: "R" | "L" | null; // read from throwing_hand
+  number: string;
+  season_year: string;
+};

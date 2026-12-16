@@ -54,6 +54,21 @@ The app uses: `date`, `game_id`, `opponent`, `location`, `pitcher`, `balls`, `st
 `pitch_type`, `pitch_result`, `bbe_type`, `contact_quality`, `pa_result`. Rows with a blank
 `game_id`, `pitcher`, or `pitch_result` are skipped, and the page says how many.
 
+## Player Lookup Table
+
+A second tab, `Player Lookup Table`, holds one row per pitcher with the columns
+`name`, `class`, `throwing_hand`, `number`, and `season_year`. The player page shows it as
+
+```
+Player Name #number
+throwing_hand - class
+```
+
+`throwing_hand` (R / L, or Right / Left) sets which side is arm side in the zone heatmap.
+Names are matched to the `pitcher` column ignoring capitals and extra spaces. If a name has
+rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
+are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
+
 ## Connect the Google Sheet
 
 1. **Service account.** You can reuse the one from ECHS-Streamlit; its Google Cloud project already

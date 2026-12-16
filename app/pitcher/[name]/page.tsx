@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadPitches } from "@/lib/sheet";
+import { findPlayer, loadPitches, loadPlayers } from "@/lib/sheet";
 import { BENCHMARKS, count, groupBy, pitchTypesIn, shade, slug, type RateKey } from "@/lib/metrics";
 import type { Pitch } from "@/lib/types";
 import { Cards, Legend, Notices, formatDate, type TableRow } from "@/components/Stats";
@@ -9,7 +9,7 @@ import GoalBars, { type GoalPoint } from "@/components/GoalBars";
 import Arsenal from "@/components/Arsenal";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 import ZoneHeatmap, { type ZonePitch } from "@/components/ZoneHeatmap";
-import { pitcherHand, pitchSide } from "@/lib/hand";
+import { pitchSide, type Hand } from "@/lib/hand";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +32,15 @@ export default async function PitcherPage({
   const name = decodeURIComponent(rawName);
   const view: View = VIEWS.some((v) => v.id === rawView) ? (rawView as View) : "game";
 
-  let data;
+  let data, lookup;
   try {
-    data = await loadPitches();
+    [data, lookup] = await Promise.all([loadPitches(), loadPlayers()]);
   } catch (e) {
     return <Notices warnings={[]} error={(e as Error).message} />;
   }
-  const { pitches, games, warnings } = data;
+  const { pitches, games } = data;
+  const warnings = [...data.warnings, ...lookup.warnings];
+  const player = findPlayer(lookup.players, name);
   const allPitchers = [...new Set(pitches.map((p) => p.pitcher))].sort();
   const mine = pitches.filter((p) => p.pitcher === name);
   if (mine.length === 0) notFound();
@@ -72,7 +74,8 @@ export default async function PitcherPage({
   });
 
   // Pitch locations for the zone heatmap, with inside/outside turned into arm/glove side.
-  const hand = pitcherHand(name);
+  // Throwing hand from the Player Lookup Table; right-handed if missing.
+  const hand: Hand = player?.hand ?? "R";
   const zonePitches: ZonePitch[] = mine.map((p) => ({
     batter: p.batter_side,
     balls: p.balls,
@@ -155,7 +158,13 @@ export default async function PitcherPage({
         ))}
       </nav>
 
-      <h1>{name}</h1>
+      <h1>
+        {name}
+        {player?.number && <span className="jersey"> #{player.number}</span>}
+      </h1>
+      {player && (player.throwing_hand || player.class) && (
+        <p className="player-info">{[player.throwing_hand, player.class].filter(Boolean).join(" - ")}</p>
+      )}
       <p className="lede">
         {gameRows.length} game{gameRows.length === 1 ? "" : "s"} · {season.pa} batters · {season.pitches} pitches
       </p>
