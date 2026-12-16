@@ -97,7 +97,7 @@ Open http://localhost:3000.
 app/page.tsx                 season page
 app/pitcher/[name]/page.tsx  pitcher page (?view=game | pitch | graph)
 components/Stats.tsx         cards, tables, legend, definitions
-components/RadarCard.tsx     season profile chart
+components/GoalBars.tsx      season metrics ÷ goals bar chart
 components/TrendChart.tsx    game-by-game graph
 lib/sheet.ts                 reads and parses the sheet (server only)
 lib/metrics.ts               metric definitions and targets

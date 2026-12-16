@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPitches } from "@/lib/sheet";
-import { count, groupBy, pitchTypesIn, slug } from "@/lib/metrics";
+import { BENCHMARKS, count, groupBy, pitchTypesIn, shade, slug, type RateKey } from "@/lib/metrics";
 import type { Pitch } from "@/lib/types";
 import { Cards, Legend, Notices, formatDate, type TableRow } from "@/components/Stats";
 import SideTables, { type Side } from "@/components/SideTables";
-import RadarCard, { type RadarPoint } from "@/components/RadarCard";
+import GoalBars, { type GoalPoint } from "@/components/GoalBars";
 import Arsenal from "@/components/Arsenal";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 
@@ -47,13 +47,27 @@ export default async function PitcherPage({
     .filter((g) => byGame.has(g.id))
     .map((g) => ({ game: g, counts: count(byGame.get(g.id)!) }));
 
-  const radar: RadarPoint[] = [
-    { metric: "0-0 Win %", value: season.ooWin, max: 100 },
-    { metric: "1-1 Win %", value: season.oneWin, max: 100 },
-    { metric: "All Lev. Win %", value: season.levWin, max: 100 },
-    { metric: "Efficient PA %", value: season.efficientPct, max: 100 },
-    { metric: "2K CSW %", value: season.twoKCSW, max: 70 },
+  // Season metrics as a share of their goals (1.0 = goal met), shaded like the tiles.
+  const goalMetrics: { key: RateKey; label: string; lines: [string, string] }[] = [
+    { key: "ooWin", label: "0-0 Win %", lines: ["0-0", "Win %"] },
+    { key: "oneWin", label: "1-1 Win %", lines: ["1-1", "Win %"] },
+    { key: "levWin", label: "All Lev. Win %", lines: ["All Lev.", "Win %"] },
+    { key: "preTwoKStrikePct", label: "Pre-2K Strike %", lines: ["Pre-2K", "Strike %"] },
+    { key: "twoKCSW", label: "2K CSW %", lines: ["2K", "CSW %"] },
+    { key: "efficientPct", label: "Eff PA %", lines: ["Eff", "PA %"] },
   ];
+  const goals: GoalPoint[] = goalMetrics.map(({ key, label, lines }) => {
+    const value = season[key] as number | null;
+    const target = BENCHMARKS[key]!.target;
+    return {
+      label,
+      lines,
+      value,
+      target,
+      ratio: value === null ? null : value / target,
+      color: shade(key, season) ?? "#ffffff",
+    };
+  });
 
   const trend: TrendPoint[] = gameRows.map(({ game, counts: c }) => ({
     label: `${formatDate(game.date).slice(0, 5)} vs ${game.opponent}`,
@@ -134,7 +148,7 @@ export default async function PitcherPage({
 
       <div className="overview">
         <Arsenal pitches={mine} />
-        <RadarCard points={radar} />
+        <GoalBars points={goals} />
       </div>
 
       <nav className="tabs" aria-label="Views">

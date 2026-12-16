@@ -79,10 +79,10 @@ th.group-start, td.group-start { border-left: 1px solid var(--line); }
 .switcher a:hover { text-decoration: none; border-color: #9ca3af; }
 .switcher a.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.overview { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: stretch; margin-top: 24px; }
+.overview { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: stretch; margin-top: 24px; }
 @media (max-width: 900px) { .overview { grid-template-columns: 1fr; } }
-.radar { border: 1px solid var(--line); padding: 8px; }
-.radar .caption { color: var(--muted); font-size: 12px; text-align: center; margin-top: -4px; }
+.goalbars { border: 1px solid var(--line); padding: 8px 8px 10px; }
+.goalbars .caption { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2px; }
 
 .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 32px 0 16px; }
 .tabs a { padding: 8px 0; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
