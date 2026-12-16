@@ -93,10 +93,10 @@ const BATTERS = [
   { id: "R", label: "vs RHH" },
 ] as const;
 
-// White → dark green by share of the busiest cell.
-const GREEN = [27, 94, 32];
+// White → red by share of the busiest cell.
+const RED = [185, 28, 28];
 const fill = (t: number) => {
-  const c = [255, 255, 255].map((w, i) => Math.round(w + (GREEN[i] - w) * t));
+  const c = [255, 255, 255].map((w, i) => Math.round(w + (RED[i] - w) * t));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 };
 

@@ -23,8 +23,8 @@ All of them are worked out from the pitch rows on every page load.
 | K % | Strikeouts ÷ plate appearances |
 | Efficient PA % | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 
-Shading: each benchmarked rate is white at its target, shades toward pale red up to its
-"very good" mark and toward pale blue down to its "too low" mark (too high for BB %), and stays
+Shading: each benchmarked rate is white at its target, shades toward pale green up to its
+"very good" mark and toward pale yellow down to its "too low" mark (too high for BB %), and stays
 at full shade past either. Rates with fewer than 10 pitches (or 5 PA) behind them are shaded at
 half strength. Benchmarks live in `BENCHMARKS` in `lib/metrics.ts`:
 
@@ -74,9 +74,9 @@ are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS
 ## Report
 
 The **Report** button at the bottom right of the leaderboard downloads
-`ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table with every Pitch
-Level column plus Whiff % and SwStr %, followed by PA, K, K %, BB, BB %, K-BB %, Eff PA, and Eff PA %,
-sorted by All Lev. Win % with the team row last. Each rate with a target is colored dark green
+`ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table of Pitches, PA,
+the Pitch Level columns, Whiff %, SwStr %, K %, BB %, K-BB %, and Eff PA %. Pitchers are listed by
+last name (everything after the first space in the name), alphabetically, with the team row last. Each rate with a target is colored dark green
 (goal met) or gold (goal not met). The PDF is built in the browser.
 
 ## Compare tab

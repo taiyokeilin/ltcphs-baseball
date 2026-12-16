@@ -188,8 +188,8 @@ export function count(pitches: Pitch[]): Counts {
 // Benchmarks and shading
 //
 // Each benchmarked rate has three marks: too low (or too high, for BB %), target met, and very good.
-// The cell is white at the target, shades toward pale red as it nears "very good" and toward
-// pale blue as it nears "too low", and stays at full shade past either mark.
+// The cell is white at the target, shades toward pale green as it nears "very good" and toward
+// pale yellow as it nears "too low", and stays at full shade past either mark.
 // ---------------------------------------------------------------------------
 
 export type RateKey =
@@ -253,8 +253,8 @@ export function score(key: RateKey, value: number | null): number | null {
 }
 
 const WHITE = [255, 255, 255];
-const RED = [244, 184, 184]; // palest red at "very good"
-const BLUE = [173, 203, 240]; // palest blue at "too low"
+const GREEN = [190, 224, 192]; // pale green at "very good"
+const YELLOW = [250, 224, 168]; // pale yellow at "too low"
 
 /** Background color for a rate, or undefined when it has no benchmark. Half strength for small samples. */
 export function shade(key: RateKey, counts: Counts): string | undefined {
@@ -262,7 +262,7 @@ export function shade(key: RateKey, counts: Counts): string | undefined {
   if (t === null) return undefined;
   const d = DENOMINATOR[key]?.(counts);
   const strength = Math.abs(t) * (d && d.n < d.min ? 0.5 : 1);
-  const end = t >= 0 ? RED : BLUE;
+  const end = t >= 0 ? GREEN : YELLOW;
   const mix = WHITE.map((w, i) => Math.round(w + (end[i] - w) * strength));
   return `rgb(${mix[0]}, ${mix[1]}, ${mix[2]})`;
 }
