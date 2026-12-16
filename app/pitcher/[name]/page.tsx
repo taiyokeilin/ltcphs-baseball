@@ -48,11 +48,11 @@ export default async function PitcherPage({
     .map((g) => ({ game: g, counts: count(byGame.get(g.id)!) }));
 
   const radar: RadarPoint[] = [
-    { metric: "0-0 Win%", value: season.ooWin, max: 100 },
-    { metric: "1-1 Win%", value: season.oneWin, max: 100 },
-    { metric: "All Lev. Win%", value: season.levWin, max: 100 },
-    { metric: "Efficient PA%", value: season.efficientPct, max: 100 },
-    { metric: "2K CSW%", value: season.twoKCSW, max: 70 },
+    { metric: "0-0 Win %", value: season.ooWin, max: 100 },
+    { metric: "1-1 Win %", value: season.oneWin, max: 100 },
+    { metric: "All Lev. Win %", value: season.levWin, max: 100 },
+    { metric: "Efficient PA %", value: season.efficientPct, max: 100 },
+    { metric: "2K CSW %", value: season.twoKCSW, max: 70 },
   ];
 
   const trend: TrendPoint[] = gameRows.map(({ game, counts: c }) => ({
@@ -111,7 +111,7 @@ export default async function PitcherPage({
     <>
       <Notices warnings={warnings} />
       <Link href="/" className="back">
-        ← Season
+        ← Overview
       </Link>
       <nav className="switcher" aria-label="Pitchers">
         {allPitchers.map((p) => (

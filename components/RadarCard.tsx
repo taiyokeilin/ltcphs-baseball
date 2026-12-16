@@ -4,7 +4,7 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 
 export type RadarPoint = { metric: string; value: number | null; max: number };
 
-/** Season profile: each metric scaled to 0-100 against its max (2K CSW% tops out at 70). */
+/** Season profile: each metric scaled to 0-100 against its max (2K CSW % tops out at 70). */
 export default function RadarCard({ points }: { points: RadarPoint[] }) {
   const data = points.map((p) => ({
     metric: p.metric,
@@ -20,7 +20,7 @@ export default function RadarCard({ points }: { points: RadarPoint[] }) {
           <Radar dataKey="score" stroke="#111111" strokeWidth={1.5} fill="#111111" fillOpacity={0.08} isAnimationActive={false} />
         </RadarChart>
       </ResponsiveContainer>
-      <div className="caption">Season profile · 2K CSW% scaled to 70</div>
+      <div className="caption">Season profile · 2K CSW % scaled to 70</div>
     </div>
   );
 }

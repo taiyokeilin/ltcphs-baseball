@@ -182,7 +182,7 @@ export function count(pitches: Pitch[]): Counts {
 // ---------------------------------------------------------------------------
 // Benchmarks and shading
 //
-// Each benchmarked rate has three marks: too low (or too high, for BB%), target met, and very good.
+// Each benchmarked rate has three marks: too low (or too high, for BB %), target met, and very good.
 // The cell is white at the target, shades toward pale red as it nears "very good" and toward
 // pale blue as it nears "too low", and stays at full shade past either mark.
 // ---------------------------------------------------------------------------
@@ -192,7 +192,7 @@ export type RateKey =
   | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
   | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
-/** `bad` and `good` sit on either side of `target`; for BB% good is below target. */
+/** `bad` and `good` sit on either side of `target`; for BB % good is below target. */
 export type Benchmark = { bad: number; target: number; good: number };
 
 const STRIKE_MARKS: Benchmark = { bad: 55, target: 62, good: 69 };
@@ -207,7 +207,7 @@ export const BENCHMARKS: Partial<Record<RateKey, Benchmark>> = {
   swStrPct: { bad: 6, target: 11, good: 16 },
   kPct: { bad: 14, target: 22, good: 30 },
   bbPct: { bad: 15, target: 10, good: 5 },
-  kMinusBB: { bad: 0, target: 12, good: 25 }, // K% marks minus BB% marks
+  kMinusBB: { bad: 0, target: 12, good: 25 }, // K % marks minus BB % marks
   efficientPct: { bad: 30, target: 50, good: 70 },
 };
 
@@ -257,16 +257,16 @@ export function shade(key: RateKey, counts: Counts): string | undefined {
 
 /** The tiles across the top, in order. */
 export const TILES: { key: RateKey; label: string; detail: (c: Counts) => string }[] = [
-  { key: "ooWin", label: "0-0 Win%", detail: (c) => `${c.ooWinners} of ${c.ooChances}` },
-  { key: "oneWin", label: "1-1 Win%", detail: (c) => `${c.oneWinners} of ${c.oneChances}` },
-  { key: "levWin", label: "All Lev. Win%", detail: (c) => `${c.levWinners} of ${c.levChances}` },
+  { key: "ooWin", label: "0-0 Win %", detail: (c) => `${c.ooWinners} of ${c.ooChances}` },
+  { key: "oneWin", label: "1-1 Win %", detail: (c) => `${c.oneWinners} of ${c.oneChances}` },
+  { key: "levWin", label: "All Lev. Win %", detail: (c) => `${c.levWinners} of ${c.levChances}` },
   { key: "strikePct", label: "Strike %", detail: (c) => `${c.strikes} of ${c.pitches}` },
   { key: "preTwoKStrikePct", label: "Pre-2K Strike %", detail: (c) => `${c.preTwoKStrikes} of ${c.preTwoKPitches}` },
-  { key: "twoKCSW", label: "2K CSW%", detail: (c) => `${c.twoKCS + c.twoKWhiffs} of ${c.twoKChances}` },
-  { key: "swStrPct", label: "SwStr%", detail: (c) => `${c.swStr} of ${c.pitches}` },
-  { key: "kPct", label: "K%", detail: (c) => `${c.k} of ${c.pa} PA` },
+  { key: "twoKCSW", label: "2K CSW %", detail: (c) => `${c.twoKCS + c.twoKWhiffs} of ${c.twoKChances}` },
+  { key: "swStrPct", label: "SwStr %", detail: (c) => `${c.swStr} of ${c.pitches}` },
+  { key: "kPct", label: "K %", detail: (c) => `${c.k} of ${c.pa} PA` },
   { key: "bbPct", label: "BB %", detail: (c) => `${c.bb} of ${c.pa} PA` },
-  { key: "efficientPct", label: "Efficient PA%", detail: (c) => `${c.efficient} of ${c.pa} PA` },
+  { key: "efficientPct", label: "Efficient PA %", detail: (c) => `${c.efficient} of ${c.pa} PA` },
 ];
 
 // ---------------------------------------------------------------------------
@@ -300,7 +300,7 @@ export const DEFINITIONS: Record<string, string> = {
   kPct: "K ÷ PA." + target("kPct"),
   bb: "Walks. Hit-by-pitches are not walks.",
   bbPct: "BB ÷ PA." + target("bbPct"),
-  kMinusBB: "K% − BB%." + target("kMinusBB"),
+  kMinusBB: "K % − BB %." + target("kMinusBB"),
   efficient:
     "PAs ending in a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
   efficientPct: "Eff PA ÷ PA." + target("efficientPct"),

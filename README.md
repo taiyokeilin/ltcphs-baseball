@@ -15,27 +15,27 @@ All of them are worked out from the pitch rows on every page load.
 
 | Metric | Definition |
 | --- | --- |
-| 0-0 Win% | 0-0 pitches that are a called strike, swinging strike, foul, or any ball in play ÷ 0-0 pitches |
-| 1-1 Win% | The same, for 1-1 pitches |
-| All Lev. Win% | 0-0 and 1-1 combined |
-| 2K CSW% | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
-| K% | Strikeouts ÷ plate appearances |
-| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
+| 0-0 Win % | 0-0 pitches that are a called strike, swinging strike, foul, or any ball in play ÷ 0-0 pitches |
+| 1-1 Win % | The same, for 1-1 pitches |
+| All Lev. Win % | 0-0 and 1-1 combined |
+| 2K CSW % | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
+| K % | Strikeouts ÷ plate appearances |
+| Efficient PA % | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 
 Shading: each benchmarked rate is white at its target, shades toward pale red up to its
-"very good" mark and toward pale blue down to its "too low" mark (too high for BB%), and stays
+"very good" mark and toward pale blue down to its "too low" mark (too high for BB %), and stays
 at full shade past either. Rates with fewer than 10 pitches (or 5 PA) behind them are shaded at
 half strength. Benchmarks live in `BENCHMARKS` in `lib/metrics.ts`:
 
 | Metric | Too low | Target | Very good |
 | --- | --- | --- | --- |
-| 0-0, 1-1, All Lev. Win%, Strike %, Pre-2K Strike % | 55% | 62% | 69% |
-| 2K CSW% | 15% | 25% | 35% |
-| SwStr% | 6% | 11% | 16% |
-| K% | 14% | 22% | 30% |
-| BB% (lower is better) | 15% | 10% | 5% |
-| K-BB% | 0% | 12% | 25% |
-| Efficient PA% | 30% | 50% | 70% |
+| 0-0, 1-1, All Lev. Win %, Strike %, Pre-2K Strike % | 55% | 62% | 69% |
+| 2K CSW % | 15% | 25% | 35% |
+| SwStr % | 6% | 11% | 16% |
+| K % | 14% | 22% | 30% |
+| BB % (lower is better) | 15% | 10% | 5% |
+| K-BB % | 0% | 12% | 25% |
+| Efficient PA % | 30% | 50% | 70% |
 
 Contact and batted-ball rates are not shaded.
 

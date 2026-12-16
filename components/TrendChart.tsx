@@ -9,11 +9,11 @@ type Key = "ooWin" | "oneWin" | "levWin" | "twoKCSW" | "efficientPct";
 export type TrendPoint = { label: string; values: Record<Key, [number | null, number, number]> };
 
 const METRICS: { key: Key; label: string; color: string }[] = [
-  { key: "ooWin", label: "0-0 Win%", color: "#111111" },
-  { key: "oneWin", label: "1-1 Win%", color: "#2563eb" },
-  { key: "levWin", label: "All Lev. Win%", color: "#9ca3af" },
-  { key: "twoKCSW", label: "2K CSW%", color: "#dc2626" },
-  { key: "efficientPct", label: "Efficient PA%", color: "#16a34a" },
+  { key: "ooWin", label: "0-0 Win %", color: "#111111" },
+  { key: "oneWin", label: "1-1 Win %", color: "#2563eb" },
+  { key: "levWin", label: "All Lev. Win %", color: "#9ca3af" },
+  { key: "twoKCSW", label: "2K CSW %", color: "#dc2626" },
+  { key: "efficientPct", label: "Efficient PA %", color: "#16a34a" },
 ];
 
 export default function TrendChart({ points }: { points: TrendPoint[] }) {
