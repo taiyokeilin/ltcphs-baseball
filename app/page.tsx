@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loadPitches } from "@/lib/sheet";
+import { findPlayer, loadPitches, loadPlayers } from "@/lib/sheet";
 import { count, groupBy, slug } from "@/lib/metrics";
 import { Cards, LevelTables, Legend, Notices, formatDate } from "@/components/Stats";
 import ReportButton from "@/components/ReportButton";
@@ -8,13 +8,14 @@ import ReportButton from "@/components/ReportButton";
 export const dynamic = "force-dynamic";
 
 export default async function SeasonPage() {
-  let data;
+  let data, lookup;
   try {
-    data = await loadPitches();
+    [data, lookup] = await Promise.all([loadPitches(), loadPlayers()]);
   } catch (e) {
     return <Notices warnings={[]} error={(e as Error).message} />;
   }
-  const { pitches, games, warnings, source } = data;
+  const { pitches, games, source } = data;
+  const warnings = [...data.warnings, ...lookup.warnings];
 
   const byPitcher = groupBy(pitches, (p) => p.pitcher);
   const rows = [...byPitcher.entries()]
@@ -59,7 +60,10 @@ export default async function SeasonPage() {
       {rows.length > 0 && (
         <div className="report-row">
           <ReportButton
-            rows={rows.map((r) => ({ name: r.sortName, counts: r.counts }))}
+            rows={rows.map((r) => {
+              const player = findPlayer(lookup.players, r.sortName);
+              return { name: r.sortName, last: player?.last_name, first: player?.first_name, counts: r.counts };
+            })}
             team={rows.length > 1 ? { name: "Team", counts: season } : undefined}
             subtitle={`${first && last ? `${formatDate(first.date)} to ${formatDate(last.date)} · ` : ""}${games.length} game${games.length === 1 ? "" : "s"} · ${rows.length} pitcher${rows.length === 1 ? "" : "s"} · ${season.pitches} pitches`}
             sample={source === "sample"}

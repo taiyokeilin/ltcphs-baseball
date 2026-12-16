@@ -58,18 +58,22 @@ The app uses: `date`, `game_id`, `opponent`, `location`, `pitcher`, `balls`, `st
 ## Player Lookup Table
 
 A second tab, `Player Lookup Table`, holds one row per pitcher with the columns
-`name`, `class`, `throwing_hand`, `number`, and `season_year`. The player page shows it as
+`last_name`, `first_name`, `full_name`, `class`, `throwing_hand`, `number`, and `season_year`.
+The player page shows it as
 
 ```
 Player Name #number
 RHP - Senior
 ```
 
-`throwing_hand` is `right` or `left` (shown as RHP or LHP) and sets which side is arm side in
-the zone heatmap. `class` is `freshman`, `sophomore`, `junior`, or `senior`, shown capitalized.
-Names are matched to the `pitcher` column ignoring capitals and extra spaces. If a name has
-rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
-are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
+`full_name` is matched to the pitch data's `pitcher` column (ignoring capitals and extra spaces).
+`last_name` is what the PDF report shows and sorts by (then `first_name`).
+`throwing_hand` is `right` or `left` (shown as RHP or LHP) and sets which side is arm side in the
+zone heatmap. `class` is `freshman`, `sophomore`, `junior`, or `senior`, shown capitalized.
+If a name has rows for several seasons, the latest `season_year` is used. Pitchers missing from the
+table are treated as right-handed, and the report falls back to everything after the first space in
+their name. An older single `name` column still works in place of `full_name`. To use a tab with
+another name, set `GOOGLE_PLAYERS_TAB`.
 
 ## Report
 

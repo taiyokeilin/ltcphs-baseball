@@ -1,1 +1,1 @@
-{"values": [["name", "class", "throwing_hand", "number", "season_year"], ["Pitcher 1", "senior", "right", "12", "2026"], ["Pitcher 2", "junior", "left", "7", "2026"], ["Pitcher 3", "sophomore", "right", "21", "2026"]]}
+{"values": [["last_name", "first_name", "full_name", "class", "throwing_hand", "number", "season_year"], ["1", "Pitcher", "Pitcher 1", "senior", "right", "12", "2026"], ["2", "Pitcher", "Pitcher 2", "junior", "left", "7", "2026"], ["3", "Pitcher", "Pitcher 3", "sophomore", "right", "21", "2026"]]}

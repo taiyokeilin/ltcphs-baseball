@@ -36,7 +36,9 @@ export type LoadResult = {
 
 /** One row of the Player Lookup Table tab. */
 export type Player = {
-  name: string;
+  name: string; // full_name: what the pitch data's pitcher column uses
+  first_name: string;
+  last_name: string;
   class: string;
   throwing_hand: string; // as written in the sheet, e.g. "R"
   hand: "R" | "L" | null; // read from throwing_hand

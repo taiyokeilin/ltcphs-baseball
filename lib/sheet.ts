@@ -123,7 +123,7 @@ export async function loadPitches(): Promise<LoadResult> {
 }
 
 // ---------------------------------------------------------------------------
-// Player Lookup Table: name, class, throwing_hand, number, season_year
+// Player Lookup Table: last_name, first_name, full_name, class, throwing_hand, number, season_year
 // ---------------------------------------------------------------------------
 
 export const PLAYERS_TAB = process.env.GOOGLE_PLAYERS_TAB || "Player Lookup Table";
@@ -161,15 +161,19 @@ export async function loadPlayers(): Promise<{ players: Map<string, Player>; war
 
   const header = values[0].map((h) => String(h).trim().toLowerCase());
   const col = (name: string) => header.indexOf(name);
-  const missing = ["name", "throwing_hand"].filter((c) => col(c) < 0);
+  // full_name joins to the pitch data's pitcher column; an older "name" column still works.
+  const nameCol = col("full_name") >= 0 ? "full_name" : "name";
+  const missing = [col(nameCol) < 0 ? "full_name" : "", col("throwing_hand") < 0 ? "throwing_hand" : ""].filter(Boolean);
   if (missing.length) warnings.push(`The "${PLAYERS_TAB}" tab is missing: ${missing.join(", ")}.`);
   const cell = (row: string[], name: string) => (col(name) >= 0 ? String(row[col(name)] ?? "").trim() : "");
 
   for (const row of values.slice(1)) {
-    const name = cell(row, "name");
+    const name = cell(row, nameCol);
     if (!name) continue;
     const player: Player = {
       name,
+      first_name: cell(row, "first_name"),
+      last_name: cell(row, "last_name"),
       class: cell(row, "class"),
       throwing_hand: cell(row, "throwing_hand"),
       hand: handOf(cell(row, "throwing_hand")),

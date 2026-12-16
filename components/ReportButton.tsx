@@ -4,7 +4,8 @@ import { useState } from "react";
 import { fmtRate, meetsGoal, type Counts, type RateKey } from "@/lib/metrics";
 import { PA_COLUMNS, PITCH_COLUMNS, PLAYER_PITCH_EXTRAS } from "./StatTable";
 
-type ReportRow = { name: string; counts: Counts };
+/** `last` / `first` come from the Player Lookup Table when the pitcher is in it. */
+type ReportRow = { name: string; last?: string; first?: string; counts: Counts };
 type Column = (typeof PITCH_COLUMNS)[number];
 
 // Report columns: the pitch-level columns plus Whiff % and SwStr %, then K %, BB %, K-BB %,
@@ -20,7 +21,8 @@ const COLUMNS: Column[] = [
 /** Shorter headers in the PDF only. */
 const PDF_LABELS: Record<string, string> = { preTwoKStrikePct: "Pre-2K S %" };
 
-const lastName = (name: string) => {
+/** Fallback when a pitcher isn't in the lookup table: everything after the first space. */
+const guessLastName = (name: string) => {
   const i = name.trim().indexOf(" ");
   return i < 0 ? name.trim() : name.trim().slice(i + 1).trim();
 };
@@ -65,11 +67,11 @@ export default function ReportButton({
       doc.setTextColor(90);
       doc.text(`${subtitle}${sample ? " · SAMPLE DATA" : ""}`, margin, 51);
 
-      // Alphabetical by last name, team row last.
+      // Alphabetical by last name (then first name), team row last.
+      const last = (r: ReportRow) => r.last || guessLastName(r.name);
+      const cmp = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: "base" });
       const sorted = [...rows].sort(
-        (a, b) =>
-          lastName(a.name).localeCompare(lastName(b.name), undefined, { numeric: true, sensitivity: "base" }) ||
-          a.name.localeCompare(b.name),
+        (a, b) => cmp(last(a), last(b)) || cmp(a.first ?? "", b.first ?? "") || cmp(a.name, b.name),
       );
       const body = [...sorted, ...(team ? [team] : [])];
 
@@ -78,7 +80,7 @@ export default function ReportButton({
         margin: { left: margin, right: margin },
         head: [["Pitcher", ...COLUMNS.map((c) => PDF_LABELS[c.id] ?? c.label)]],
         body: body.map((r) => [
-          r === team ? r.name : lastName(r.name),
+          r === team ? r.name : last(r),
           ...COLUMNS.map((c) => {
             const v = c.value(r.counts);
             return c.rate ? fmtRate(v) : String(v ?? "");
