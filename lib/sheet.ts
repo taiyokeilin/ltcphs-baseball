@@ -77,7 +77,7 @@ function parse(values: string[][], warnings: string[]): Pitch[] {
     }
     out.push(rec as Pitch);
   }
-  if (skipped) warnings.push(`${skipped} row(s) skipped because game_id, pitcher or pitch_result was blank.`);
+  if (skipped) warnings.push(`${skipped} row(s) skipped because game_id, pitcher, or pitch_result was blank.`);
   return out;
 }
 

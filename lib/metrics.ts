@@ -7,7 +7,7 @@ import type { Pitch } from "./types";
 /** A 0-0 or 1-1 pitch is "won" with any strike: called, swinging, foul, or any ball in play. */
 const WINNING_RESULTS = new Set(["called_strike", "swinging_strike", "foul", "in_play"]);
 
-/** Strike % counts called strikes, swinging strikes, fouls and balls in play. */
+/** Strike % counts called strikes, swinging strikes, fouls, and balls in play. */
 const STRIKE_RESULTS = WINNING_RESULTS;
 
 /** Plate appearance results that are outs on a ball in play. */
@@ -17,7 +17,7 @@ export const isWin = (p: Pitch) => WINNING_RESULTS.has(p.pitch_result);
 
 /**
  * Efficient PA:
- *  - a strikeout on the 3rd, 4th or 5th pitch of the PA, or
+ *  - a strikeout on the 3rd, 4th, or 5th pitch of the PA, or
  *  - an out on a ball in play within the first 3 pitches, on soft or medium contact,
  *    or on a hard ground ball or hard popup.
  * Checked on the pitch that ends the PA.
@@ -273,12 +273,12 @@ export const TILES: { key: RateKey; label: string; detail: (c: Counts) => string
 // Definitions, shown when hovering a tile or a column header
 // ---------------------------------------------------------------------------
 
-const STRIKE = "called strike, swinging strike, foul or ball in play";
+const STRIKE = "called strike, swinging strike, foul, or ball in play";
 const target = (key: RateKey) => {
   const b = BENCHMARKS[key];
   if (!b) return "";
   const lowIsGood = b.good < b.target;
-  return ` Target ${b.target}%. Too ${lowIsGood ? "high" : "low"}: ${b.bad}%. Very good: ${b.good}%.`;
+  return `\nTarget: ${lowIsGood ? "<=" : ">="}${b.target}%.`;
 };
 
 export const DEFINITIONS: Record<string, string> = {
@@ -302,7 +302,7 @@ export const DEFINITIONS: Record<string, string> = {
   bbPct: "BB ÷ PA." + target("bbPct"),
   kMinusBB: "K% − BB%." + target("kMinusBB"),
   efficient:
-    "PAs ending in a strikeout on the 3rd, 4th or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
+    "PAs ending in a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
   efficientPct: "Eff PA ÷ PA." + target("efficientPct"),
   gbPct: "Ground balls ÷ balls in play.",
   ldPct: "Line drives ÷ balls in play.",

@@ -15,12 +15,12 @@ All of them are worked out from the pitch rows on every page load.
 
 | Metric | Definition |
 | --- | --- |
-| 0-0 Win% | 0-0 pitches that are a called strike, swinging strike, foul or any ball in play ÷ 0-0 pitches |
+| 0-0 Win% | 0-0 pitches that are a called strike, swinging strike, foul, or any ball in play ÷ 0-0 pitches |
 | 1-1 Win% | The same, for 1-1 pitches |
 | All Lev. Win% | 0-0 and 1-1 combined |
 | 2K CSW% | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
 | K% | Strikeouts ÷ plate appearances |
-| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
+| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 
 Shading: each benchmarked rate is white at its target, shades toward pale red up to its
 "very good" mark and toward pale blue down to its "too low" mark (too high for BB%), and stays
@@ -44,7 +44,7 @@ Notes:
 - The pitch number within a plate appearance is counted from the sheet itself: it restarts at every
   0-0 count and every new game. So rows must stay in the order the pitches were thrown.
 - A plate appearance belongs to the pitcher who threw its last pitch.
-- In the pitch-type view, each row counts the 0-0, 1-1 and two-strike pitches of that type. PA columns
+- In the pitch-type view, each row counts the 0-0, 1-1, and two-strike pitches of that type. PA columns
   are left out there because a PA doesn't belong to one pitch type.
 
 ## Sheet format
@@ -52,7 +52,7 @@ Notes:
 One row per pitch, with a header row. Columns are matched by name, so their order doesn't matter.
 The app uses: `date`, `game_id`, `opponent`, `location`, `pitcher`, `balls`, `strikes`,
 `pitch_type`, `pitch_result`, `bbe_type`, `contact_quality`, `pa_result`. Rows with a blank
-`game_id`, `pitcher` or `pitch_result` are skipped, and the page says how many.
+`game_id`, `pitcher`, or `pitch_result` are skipped, and the page says how many.
 
 ## Connect the Google Sheet
 
