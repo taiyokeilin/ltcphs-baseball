@@ -8,13 +8,15 @@ import SideTables, { type Side } from "@/components/SideTables";
 import GoalBars, { type GoalPoint } from "@/components/GoalBars";
 import Arsenal from "@/components/Arsenal";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
+import ZoneHeatmap, { type ZonePitch } from "@/components/ZoneHeatmap";
+import { pitcherHand, pitchSide } from "@/lib/hand";
 
 export const dynamic = "force-dynamic";
 
 const VIEWS = [
   { id: "game", label: "By game" },
   { id: "pitch", label: "By pitch type" },
-  { id: "graph", label: "Graph" },
+  { id: "graph", label: "Graphs" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
@@ -68,6 +70,20 @@ export default async function PitcherPage({
       color: shade(key, season) ?? "#ffffff",
     };
   });
+
+  // Pitch locations for the zone heatmap, with inside/outside turned into arm/glove side.
+  const hand = pitcherHand(name);
+  const zonePitches: ZonePitch[] = mine.map((p) => ({
+    batter: p.batter_side,
+    balls: p.balls,
+    strikes: p.strikes,
+    type: p.pitch_type,
+    inZone: p.is_in_zone === 1,
+    vertical: p.vertical_location,
+    side: pitchSide(p.horizontal_location, p.batter_side, hand),
+    result: p.pitch_result,
+    contact: p.contact_quality,
+  }));
 
   const trend: TrendPoint[] = gameRows.map(({ game, counts: c }) => ({
     label: `${formatDate(game.date).slice(0, 5)} vs ${game.opponent}`,
@@ -186,7 +202,14 @@ export default async function PitcherPage({
         </>
       )}
 
-      {view === "graph" && <TrendChart points={trend} />}
+      {view === "graph" && (
+        <div className="graphs">
+          <div>
+            <TrendChart points={trend} />
+          </div>
+          <ZoneHeatmap pitches={zonePitches} hand={hand} types={pitchTypesIn(mine)} />
+        </div>
+      )}
 
       {view !== "graph" && <Legend />}
     </>
