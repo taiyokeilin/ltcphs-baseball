@@ -236,6 +236,13 @@ const DENOMINATOR: Partial<Record<RateKey, (c: Counts) => { n: number; min: numb
 };
 
 /** -1 (at or past too low) … 0 (target) … +1 (at or past very good). Null when not benchmarked. */
+/** Whether a rate meets its target (at or below it for BB %). Null when it has no target or no value. */
+export function meetsGoal(key: RateKey, value: number | null): boolean | null {
+  const b = BENCHMARKS[key];
+  if (!b || value === null) return null;
+  return b.good < b.target ? value <= b.target : value >= b.target;
+}
+
 export function score(key: RateKey, value: number | null): number | null {
   const b = BENCHMARKS[key];
   if (!b || value === null) return null;

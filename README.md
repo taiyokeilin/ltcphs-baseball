@@ -73,10 +73,11 @@ are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS
 
 ## Report
 
-The **Report** button under the leaderboard downloads `ltcphs_pitching_leadboard_YYYYMMDD.pdf`
-(today's date): the Pitch Level table plus Whiff % and SwStr %, sorted by All Lev. Win %, and the
-Plate Appearance Level table, sorted by K-BB %, both with the team row and the site's shading.
-The PDF is built in the browser.
+The **Report** button at the bottom right of the leaderboard downloads
+`ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table with every Pitch
+Level column plus Whiff % and SwStr %, followed by PA, K, K %, BB, BB %, K-BB %, Eff PA, and Eff PA %,
+sorted by All Lev. Win % with the team row last. Each rate with a target is colored dark green
+(goal met) or gold (goal not met). The PDF is built in the browser.
 
 ## Compare tab
 
