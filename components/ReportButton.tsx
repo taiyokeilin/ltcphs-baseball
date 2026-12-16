@@ -7,18 +7,19 @@ import { PA_COLUMNS, PITCH_COLUMNS, PLAYER_PITCH_EXTRAS } from "./StatTable";
 type ReportRow = { name: string; counts: Counts };
 type Column = (typeof PITCH_COLUMNS)[number];
 
-// Report columns: Pitches, PA, the rest of the pitch-level columns plus Whiff % and SwStr %,
-// then K %, BB %, K-BB %, and Eff PA %.
+// Report columns: the pitch-level columns plus Whiff % and SwStr %, then K %, BB %, K-BB %,
+// and Eff PA %.
 const pick = (cols: Column[], id: string) => cols.find((c) => c.id === id)!;
 const COLUMNS: Column[] = [
-  pick(PITCH_COLUMNS, "pitches"),
-  pick(PA_COLUMNS, "pa"),
-  ...PITCH_COLUMNS.filter((c) => c.id !== "pitches"),
+  ...PITCH_COLUMNS,
   ...PLAYER_PITCH_EXTRAS,
   ...["kPct", "bbPct", "kMinusBB", "efficientPct"].map((id) => pick(PA_COLUMNS, id)),
 ];
 
 /** For now, everything after the first space in the name is the last name. */
+/** Shorter headers in the PDF only. */
+const PDF_LABELS: Record<string, string> = { preTwoKStrikePct: "Pre-2K S %" };
+
 const lastName = (name: string) => {
   const i = name.trim().indexOf(" ");
   return i < 0 ? name.trim() : name.trim().slice(i + 1).trim();
@@ -62,7 +63,7 @@ export default function ReportButton({
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(90);
-      doc.text(`${subtitle} · Generated ${now.toLocaleDateString("en-US")}${sample ? " · SAMPLE DATA" : ""}`, margin, 51);
+      doc.text(`${subtitle}${sample ? " · SAMPLE DATA" : ""}`, margin, 51);
 
       // Alphabetical by last name, team row last.
       const sorted = [...rows].sort(
@@ -75,7 +76,7 @@ export default function ReportButton({
       autoTable(doc, {
         startY: 64,
         margin: { left: margin, right: margin },
-        head: [["Pitcher", ...COLUMNS.map((c) => c.label)]],
+        head: [["Pitcher", ...COLUMNS.map((c) => PDF_LABELS[c.id] ?? c.label)]],
         body: body.map((r) => [
           r === team ? r.name : lastName(r.name),
           ...COLUMNS.map((c) => {
@@ -113,16 +114,10 @@ export default function ReportButton({
       });
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
+      doc.setFontSize(8);
       doc.setTextColor(110);
       const y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 16;
-      doc.setFillColor(...MET.fill);
-      doc.rect(margin, y - 7, 9, 9, "F");
-      doc.text("Goal met", margin + 13, y);
-      doc.setFillColor(...NOT_MET.fill);
-      doc.rect(margin + 60, y - 7, 9, 9, "F");
-      doc.text("Goal not met", margin + 73, y);
-      doc.text("Sorted by last name. Whiff % and SwStr % are not graded.", margin + 140, y);
+      doc.text(`Generated ${now.toLocaleDateString("en-US")}`, margin, y);
 
       doc.save(`ltcphs_pitching_leaderboard_${yyyymmdd(now)}.pdf`);
     } finally {

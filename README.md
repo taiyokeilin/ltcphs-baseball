@@ -74,8 +74,9 @@ are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS
 ## Report
 
 The **Report** button at the bottom right of the leaderboard downloads
-`ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table of Pitches, PA,
-the Pitch Level columns, Whiff %, SwStr %, K %, BB %, K-BB %, and Eff PA %. Pitchers are listed by
+`ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table of the Pitch
+Level columns (Pre-2K Strike % is headed "Pre-2K S %"), Whiff %, SwStr %, K %, BB %, K-BB %, and Eff PA %,
+with the generated date under the table. Pitchers are listed by
 last name (everything after the first space in the name), alphabetically, with the team row last. Each rate with a target is colored dark green
 (goal met) or gold (goal not met). The PDF is built in the browser.
 
