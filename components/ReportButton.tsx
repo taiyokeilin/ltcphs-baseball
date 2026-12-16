@@ -27,6 +27,34 @@ const guessLastName = (name: string) => {
   return i < 0 ? name.trim() : name.trim().slice(i + 1).trim();
 };
 
+/**
+ * Report names: the last name, or "Last, F." when another pitcher shares that last name, using as
+ * many letters of the first name as it takes to tell them apart (e.g. "Smith, Jo." and "Smith, Ja.").
+ * A first name used in full gets no period; identical names fall back to the full name.
+ */
+function reportNames(rows: ReportRow[], lastOf: (r: ReportRow) => string): Map<ReportRow, string> {
+  const norm = (x: string) => x.trim().toLowerCase();
+  const byLast = new Map<string, ReportRow[]>();
+  for (const r of rows) byLast.set(norm(lastOf(r)), [...(byLast.get(norm(lastOf(r))) ?? []), r]);
+  const out = new Map<ReportRow, string>();
+  for (const group of byLast.values()) {
+    if (group.length === 1) {
+      out.set(group[0], lastOf(group[0]));
+      continue;
+    }
+    for (const r of group) {
+      const first = (r.first || r.name.trim().split(/\s+/)[0] || "").trim();
+      const others = group.filter((o) => o !== r).map((o) => norm(o.first || o.name.trim().split(/\s+/)[0] || ""));
+      let k = 1;
+      while (k < first.length && others.some((o) => o.startsWith(norm(first.slice(0, k))))) k++;
+      const unique = !others.includes(norm(first)); // an identical first name can't be told apart
+      const initials = k >= first.length ? first : `${first.slice(0, k)}.`;
+      out.set(r, first && unique ? `${lastOf(r)}, ${initials}` : r.name);
+    }
+  }
+  return out;
+}
+
 // Goal met / not met
 const MET: { fill: [number, number, number]; text: [number, number, number] } = { fill: [0x1c, 0x42, 0x20], text: [255, 255, 255] };
 const NOT_MET: { fill: [number, number, number]; text: [number, number, number] } = { fill: [0xf0, 0xb3, 0x36], text: [0, 0, 0] };
@@ -74,13 +102,14 @@ export default function ReportButton({
         (a, b) => cmp(last(a), last(b)) || cmp(a.first ?? "", b.first ?? "") || cmp(a.name, b.name),
       );
       const body = [...sorted, ...(team ? [team] : [])];
+      const names = reportNames(rows, last);
 
       autoTable(doc, {
         startY: 64,
         margin: { left: margin, right: margin },
         head: [["Pitcher", ...COLUMNS.map((c) => PDF_LABELS[c.id] ?? c.label)]],
         body: body.map((r) => [
-          r === team ? r.name : last(r),
+          r === team ? r.name : names.get(r) ?? last(r),
           ...COLUMNS.map((c) => {
             const v = c.value(r.counts);
             return c.rate ? fmtRate(v) : String(v ?? "");
