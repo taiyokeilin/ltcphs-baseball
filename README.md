@@ -71,6 +71,14 @@ Names are matched to the `pitcher` column ignoring capitals and extra spaces. If
 rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
 are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
 
+## Compare tab
+
+On each pitcher page, **Compare** splits that pitcher's pitches into Group A and Group B. Each group
+is set by a range of games (From / To), batter side (All, vs LHH, vs RHH), and count (All, Pre-2K,
+2K). It starts as the first half of the games vs the second half. **Location** shows the zone
+heatmap for each group and **Usage** shows the arsenal chart, side by side, on one shared color or
+bar scale so the two are directly comparable.
+
 ## Off Days tab
 
 The `Off Days` tab in the sheet has the columns `pitcher`, `date`, `activity`, and `notes`.

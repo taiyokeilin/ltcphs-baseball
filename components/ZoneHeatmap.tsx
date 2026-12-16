@@ -109,7 +109,33 @@ const label = (row: Row, side: Side, inZone: boolean) => {
   return `${name} (${inZone ? "in zone" : "out of zone"})`;
 };
 
-export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePitch[]; hand: Hand; types: string[] }) {
+/** The busiest cell's share of pitches (0–1), so two heatmaps can share one color scale. */
+export function zoneMaxShare(pitches: ZonePitch[]): number {
+  const counts = new Map<string, number>();
+  for (const p of pitches) {
+    const id = cellId(p);
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return pitches.length ? Math.max(0, ...counts.values()) / pitches.length : 0;
+}
+
+/**
+ * `filters` off hides the batter / count / pitch-type controls (the Compare tab filters for it);
+ * `maxShare` sets the color scale (otherwise: this map's busiest cell).
+ */
+export default function ZoneHeatmap({
+  pitches,
+  hand,
+  types,
+  filters = true,
+  maxShare,
+}: {
+  pitches: ZonePitch[];
+  hand: Hand;
+  types: string[];
+  filters?: boolean;
+  maxShare?: number;
+}) {
   const [batter, setBatter] = useState<"all" | "L" | "R">("all");
   const [countId, setCountId] = useState<CountId>("all");
   const [type, setType] = useState("all");
@@ -130,7 +156,8 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
     byCell.set(id, [...(byCell.get(id) ?? []), p]);
   }
   const total = shown.length;
-  const max = Math.max(0, ...[...byCell.values()].map((l) => l.length));
+  const busiest = Math.max(0, ...[...byCell.values()].map((l) => l.length));
+  const scale = maxShare ?? (total > 0 ? busiest / total : 0); // darkest = this share of pitches
   const layout = cells(hand);
   const hovered = hover && layout.find((c) => c.id === hover.id);
   const hoveredPitches = hovered ? byCell.get(hovered.id) ?? [] : [];
@@ -163,6 +190,7 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
 
   return (
     <div className="heatmap">
+      {filters && (
       <div className="heat-filters">
         <div className="seg" role="group" aria-label="Batter side">
           {BATTERS.map((b) => (
@@ -187,11 +215,12 @@ export default function ZoneHeatmap({ pitches, hand, types }: { pitches: ZonePit
           ))}
         </select>
       </div>
+      )}
 
       <svg viewBox="0 0 320 372" className="heat-svg" role="img" aria-label="Pitch location heatmap, share of pitches in each zone">
         {layout.map((c) => {
           const n = byCell.get(c.id)?.length ?? 0;
-          const t = max > 0 ? n / max : 0;
+          const t = scale > 0 && total > 0 ? Math.min(1, n / total / scale) : 0;
           return (
             <g
               key={c.id}

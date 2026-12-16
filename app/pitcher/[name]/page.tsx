@@ -9,6 +9,7 @@ import GoalBars, { type GoalPoint } from "@/components/GoalBars";
 import Arsenal from "@/components/Arsenal";
 import TrendChart, { type TrendPoint } from "@/components/TrendChart";
 import ZoneHeatmap, { type ZonePitch } from "@/components/ZoneHeatmap";
+import Compare, { type ComparePitch, type CompareGame } from "@/components/Compare";
 import { pitchSide, type Hand } from "@/lib/hand";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ const VIEWS = [
   { id: "game", label: "By game" },
   { id: "pitch", label: "By pitch type" },
   { id: "graph", label: "Graphs" },
+  { id: "compare", label: "Compare" },
   { id: "offdays", label: "Off Days" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
@@ -88,6 +90,18 @@ export default async function PitcherPage({
     result: p.pitch_result,
     contact: p.contact_quality,
   }));
+
+  // Compare tab: this pitcher's games in date order, and each pitch tagged with its game.
+  const myGames = gameRows.map(({ game }) => game);
+  const myGameIndex = new Map(myGames.map((g, i) => [g.id, i]));
+  const compareGames: CompareGame[] = myGames.map((g, i) => ({ index: i, label: `${formatDate(g.date).slice(0, 5)} vs ${g.opponent}` }));
+  const comparePitches: ComparePitch[] = mine.map((p, i) => ({
+    gameIndex: myGameIndex.get(p.game_id)!,
+    zone: zonePitches[i],
+    usage: { batter_side: p.batter_side, strikes: p.strikes, pitch_type: p.pitch_type },
+  }));
+  const typeCounts = groupBy(mine, (p) => p.pitch_type);
+  const typesByUse = [...typeCounts.keys()].filter(Boolean).sort((a, b) => typeCounts.get(b)!.length - typeCounts.get(a)!.length);
 
   const trend: TrendPoint[] = gameRows.map(({ game, counts: c }) => ({
     label: `${formatDate(game.date).slice(0, 5)} vs ${game.opponent}`,
@@ -226,6 +240,10 @@ export default async function PitcherPage({
           </div>
           <ZoneHeatmap pitches={zonePitches} hand={hand} types={pitchTypesIn(mine)} />
         </div>
+      )}
+
+      {view === "compare" && (
+        <Compare pitches={comparePitches} games={compareGames} hand={hand} types={typesByUse} />
       )}
 
       {view === "offdays" && (
