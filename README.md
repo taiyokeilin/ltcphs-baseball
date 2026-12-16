@@ -117,8 +117,12 @@ way as the Player Lookup Table. To use a tab with another name, set `GOOGLE_OFFD
    If you add or change them later, redeploy for them to take effect.
 3. Every push to `main` deploys again automatically.
 
-Anyone with the site's address can see the metrics. To limit that, use Vercel's
-**Settings → Deployment Protection**.
+## Password
+
+Set `SITE_PASSWORD` in Vercel (Settings → Environment Variables) and redeploy to require a shared
+password for every page. After the right password a browser stays signed in for 30 days, and the
+header shows **Log out**. Changing the password and redeploying signs everyone out. Leave it unset
+to keep the site open.
 
 ## Run locally
 

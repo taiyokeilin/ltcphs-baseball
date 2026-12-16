@@ -217,3 +217,15 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 }
 .report-button:hover { background: #374151; }
 .report-button:disabled { opacity: 0.6; cursor: default; }
+
+/* password gate */
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.logout { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+.logout:hover { color: var(--ink); text-decoration: underline; }
+.login { max-width: 320px; margin: 40px auto 0; text-align: center; }
+.login img { display: block; margin: 0 auto 12px; }
+.login form { display: flex; gap: 8px; margin-top: 8px; }
+.login input[type="password"] { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--line); }
+.login input[type="password"]:focus { outline: 2px solid var(--link); outline-offset: -1px; }
+.login button { font: inherit; font-weight: 500; background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 8px 16px; cursor: pointer; }
+.login-error { color: var(--bad); margin-top: 10px; }
