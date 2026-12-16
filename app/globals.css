@@ -208,3 +208,12 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 .cmp-panel h3 { margin: 0; font-size: 15px; }
 .cmp-desc { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
 .cmp-panel .arsenal { padding: 8px 8px 10px; }
+
+/* report download */
+.report-row { margin-top: 12px; }
+.report-button {
+  font: inherit; font-size: 13px; font-weight: 500; background: var(--ink); color: #fff;
+  border: 1px solid var(--ink); padding: 7px 16px; cursor: pointer;
+}
+.report-button:hover { background: #374151; }
+.report-button:disabled { opacity: 0.6; cursor: default; }

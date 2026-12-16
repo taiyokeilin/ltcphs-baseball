@@ -71,6 +71,13 @@ Names are matched to the `pitcher` column ignoring capitals and extra spaces. If
 rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
 are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
 
+## Report
+
+The **Report** button under the leaderboard downloads `ltcphs_pitching_leadboard_YYYYMMDD.pdf`
+(today's date): the Pitch Level table plus Whiff % and SwStr %, sorted by All Lev. Win %, and the
+Plate Appearance Level table, sorted by K-BB %, both with the team row and the site's shading.
+The PDF is built in the browser.
+
 ## Compare tab
 
 On each pitcher page, **Compare** splits that pitcher's pitches into Group A and Group B. Each group

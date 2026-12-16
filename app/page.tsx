@@ -2,6 +2,7 @@ import Link from "next/link";
 import { loadPitches } from "@/lib/sheet";
 import { count, groupBy, slug } from "@/lib/metrics";
 import { Cards, LevelTables, Legend, Notices, formatDate } from "@/components/Stats";
+import ReportButton from "@/components/ReportButton";
 
 // Read the sheet on every visit so new pitches show up on refresh.
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function SeasonPage() {
   } catch (e) {
     return <Notices warnings={[]} error={(e as Error).message} />;
   }
-  const { pitches, games, warnings } = data;
+  const { pitches, games, warnings, source } = data;
 
   const byPitcher = groupBy(pitches, (p) => p.pitcher);
   const rows = [...byPitcher.entries()]
@@ -54,6 +55,16 @@ export default async function SeasonPage() {
           sortable
           defaultSort={{ pitch: { column: "levWin", desc: true }, pa: { column: "kMinusBB", desc: true } }}
         />
+      )}
+      {rows.length > 0 && (
+        <div className="report-row">
+          <ReportButton
+            rows={rows.map((r) => ({ name: r.sortName, counts: r.counts }))}
+            team={rows.length > 1 ? { name: "Team", counts: season } : undefined}
+            subtitle={`${first && last ? `${formatDate(first.date)} to ${formatDate(last.date)} · ` : ""}${games.length} game${games.length === 1 ? "" : "s"} · ${rows.length} pitcher${rows.length === 1 ? "" : "s"} · ${season.pitches} pitches`}
+            sample={source === "sample"}
+          />
+        </div>
       )}
       <p className="legend">Click a column header to sort. Click a pitcher&apos;s name to view his player page.</p>
       <Legend />
