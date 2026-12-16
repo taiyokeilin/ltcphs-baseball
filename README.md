@@ -20,11 +20,24 @@ All of them are worked out from the pitch rows on every page load.
 | All Lev. Win% | 0-0 and 1-1 combined |
 | 2K CSW% | Called strikes + swinging strikes thrown with two strikes ÷ every pitch thrown with two strikes |
 | K% | Strikeouts ÷ plate appearances |
-| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd or 4th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
+| Efficient PA% | Efficient PAs ÷ plate appearances. An efficient PA is a strikeout on the 3rd, 4th or 5th pitch, or an out on a ball in play (out, fielder's choice, double/triple play, sacrifice) within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup |
 
-Colors: green at or above the target, amber at or above the lower mark, red below it.
-Win% 65 / 50, 2K CSW% 35 / 25, K% 25 / 20, Efficient PA% 60 / 50.
-Targets live in `RATES` in `lib/metrics.ts`.
+Shading: each benchmarked rate is white at its target, shades toward pale blue up to its
+"very good" mark and toward pale red down to its "too low" mark (too high for BB%), and stays
+at full shade past either. Rates with fewer than 10 pitches (or 5 PA) behind them are shaded at
+half strength. Benchmarks live in `BENCHMARKS` in `lib/metrics.ts`:
+
+| Metric | Too low | Target | Very good |
+| --- | --- | --- | --- |
+| 0-0, 1-1, All Lev. Win%, Strike %, Pre-2K Strike % | 55% | 62% | 69% |
+| 2K CSW% | 15% | 25% | 35% |
+| SwStr% | 6% | 11% | 16% |
+| K% | 14% | 22% | 30% |
+| BB% (lower is better) | 15% | 10% | 5% |
+| K-BB% | 0% | 12% | 25% |
+| Efficient PA% | 30% | 50% | 70% |
+
+Contact and batted-ball rates are not shaded.
 
 Notes:
 

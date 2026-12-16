@@ -46,15 +46,12 @@ h2 { font-size: 17px; font-weight: 600; margin: 36px 0 10px; }
   gap: 1px; background: var(--line); border: 1px solid var(--line);
 }
 .card { display: block; padding: 14px 8px; background: #fff; text-align: center; cursor: default; }
-.card:hover { background: var(--soft); }
+.card:hover { box-shadow: inset 0 0 0 1px #9ca3af; }
 .card .label { color: var(--muted); font-size: 12px; }
 .card .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .card .detail { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 
-.good { color: var(--good); }
-.ok { color: var(--ok); }
-.bad { color: var(--bad); }
 
 /* tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); }
@@ -143,3 +140,10 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button:hover { color: var(--ink); }
 .seg button.on { background: var(--ink); color: #fff; }
+
+/* shading legend */
+.legend .scale { display: inline-flex; align-items: center; gap: 6px; }
+.legend .bar {
+  display: inline-block; width: 120px; height: 10px; border: 1px solid var(--line);
+  background: linear-gradient(to right, rgb(244, 184, 184), #fff, rgb(173, 203, 240));
+}

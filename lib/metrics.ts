@@ -17,14 +17,14 @@ export const isWin = (p: Pitch) => WINNING_RESULTS.has(p.pitch_result);
 
 /**
  * Efficient PA:
- *  - a strikeout on the 3rd or 4th pitch of the PA, or
+ *  - a strikeout on the 3rd, 4th or 5th pitch of the PA, or
  *  - an out on a ball in play within the first 3 pitches, on soft or medium contact,
  *    or on a hard ground ball or hard popup.
  * Checked on the pitch that ends the PA.
  */
 export function isEfficientPA(p: Pitch): boolean {
   if (!p.pa_result) return false;
-  if (p.pa_result === "strikeout") return p.pa_pitch <= 4;
+  if (p.pa_result === "strikeout") return p.pa_pitch <= 5;
   if (p.pitch_result !== "in_play" || !BIP_OUTS.has(p.pa_result) || p.pa_pitch > 3) return false;
   if (p.contact_quality === "soft" || p.contact_quality === "medium") return true;
   return p.contact_quality === "hard" && (p.bbe_type === "ground_ball" || p.bbe_type === "popup");
@@ -180,8 +180,11 @@ export function count(pitches: Pitch[]): Counts {
 }
 
 // ---------------------------------------------------------------------------
-// Targets: green at or above `green`, amber at or above `yellow`, else red.
-// Rates not listed here are shown uncolored.
+// Benchmarks and shading
+//
+// Each benchmarked rate has three marks: too low (or too high, for BB%), target met, and very good.
+// The cell is white at the target, shades toward pale blue as it nears "very good" and toward
+// pale red as it nears "too low", and stays at full shade past either mark.
 // ---------------------------------------------------------------------------
 
 export type RateKey =
@@ -189,19 +192,67 @@ export type RateKey =
   | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
   | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
-export const TARGETS: Partial<Record<RateKey, { green: number; yellow: number }>> = {
-  ooWin: { green: 65, yellow: 50 },
-  oneWin: { green: 65, yellow: 50 },
-  levWin: { green: 65, yellow: 50 },
-  twoKCSW: { green: 35, yellow: 25 },
-  kPct: { green: 25, yellow: 20 },
-  efficientPct: { green: 60, yellow: 50 },
+/** `bad` and `good` sit on either side of `target`; for BB% good is below target. */
+export type Benchmark = { bad: number; target: number; good: number };
+
+const STRIKE_MARKS: Benchmark = { bad: 55, target: 62, good: 69 };
+
+export const BENCHMARKS: Partial<Record<RateKey, Benchmark>> = {
+  ooWin: STRIKE_MARKS,
+  oneWin: STRIKE_MARKS,
+  levWin: STRIKE_MARKS,
+  strikePct: STRIKE_MARKS,
+  preTwoKStrikePct: STRIKE_MARKS,
+  twoKCSW: { bad: 15, target: 25, good: 35 },
+  swStrPct: { bad: 6, target: 11, good: 16 },
+  kPct: { bad: 14, target: 22, good: 30 },
+  bbPct: { bad: 15, target: 10, good: 5 },
+  kMinusBB: { bad: 0, target: 12, good: 25 }, // K% marks minus BB% marks
+  efficientPct: { bad: 30, target: 50, good: 70 },
 };
 
-export function grade(key: RateKey, value: number | null): "good" | "ok" | "bad" | "" {
-  const t = TARGETS[key];
-  if (value === null || !t) return "";
-  return value >= t.green ? "good" : value >= t.yellow ? "ok" : "bad";
+/** Smallest denominator for full-strength shading; smaller samples are shaded at half strength. */
+export const MIN_PITCHES = 10;
+export const MIN_PA = 5;
+
+/** The denominator behind each benchmarked rate, to judge sample size. */
+const DENOMINATOR: Partial<Record<RateKey, (c: Counts) => { n: number; min: number }>> = {
+  ooWin: (c) => ({ n: c.ooChances, min: MIN_PITCHES }),
+  oneWin: (c) => ({ n: c.oneChances, min: MIN_PITCHES }),
+  levWin: (c) => ({ n: c.levChances, min: MIN_PITCHES }),
+  strikePct: (c) => ({ n: c.pitches, min: MIN_PITCHES }),
+  preTwoKStrikePct: (c) => ({ n: c.preTwoKPitches, min: MIN_PITCHES }),
+  twoKCSW: (c) => ({ n: c.twoKChances, min: MIN_PITCHES }),
+  swStrPct: (c) => ({ n: c.pitches, min: MIN_PITCHES }),
+  kPct: (c) => ({ n: c.pa, min: MIN_PA }),
+  bbPct: (c) => ({ n: c.pa, min: MIN_PA }),
+  kMinusBB: (c) => ({ n: c.pa, min: MIN_PA }),
+  efficientPct: (c) => ({ n: c.pa, min: MIN_PA }),
+};
+
+/** -1 (at or past too low) … 0 (target) … +1 (at or past very good). Null when not benchmarked. */
+export function score(key: RateKey, value: number | null): number | null {
+  const b = BENCHMARKS[key];
+  if (!b || value === null) return null;
+  const towardGood = (value - b.target) / (b.good - b.target);
+  if (towardGood >= 0) return Math.min(1, towardGood);
+  const towardBad = (value - b.target) / (b.bad - b.target);
+  return -Math.min(1, towardBad);
+}
+
+const WHITE = [255, 255, 255];
+const BLUE = [173, 203, 240]; // palest blue at "very good"
+const RED = [244, 184, 184]; // palest red at "too low"
+
+/** Background color for a rate, or undefined when it has no benchmark. Half strength for small samples. */
+export function shade(key: RateKey, counts: Counts): string | undefined {
+  const t = score(key, counts[key] as number | null);
+  if (t === null) return undefined;
+  const d = DENOMINATOR[key]?.(counts);
+  const strength = Math.abs(t) * (d && d.n < d.min ? 0.5 : 1);
+  const end = t >= 0 ? BLUE : RED;
+  const mix = WHITE.map((w, i) => Math.round(w + (end[i] - w) * strength));
+  return `rgb(${mix[0]}, ${mix[1]}, ${mix[2]})`;
 }
 
 /** The tiles across the top, in order. */
@@ -224,8 +275,10 @@ export const TILES: { key: RateKey; label: string; detail: (c: Counts) => string
 
 const STRIKE = "called strike, swinging strike, foul or ball in play";
 const target = (key: RateKey) => {
-  const t = TARGETS[key];
-  return t ? ` Target: ${t.green}%+ green, ${t.yellow}%+ amber.` : "";
+  const b = BENCHMARKS[key];
+  if (!b) return "";
+  const lowIsGood = b.good < b.target;
+  return ` Target ${b.target}%. Too ${lowIsGood ? "high" : "low"}: ${b.bad}%. Very good: ${b.good}%.`;
 };
 
 export const DEFINITIONS: Record<string, string> = {
@@ -236,20 +289,20 @@ export const DEFINITIONS: Record<string, string> = {
   oneWin: `1-1 pitches that were a ${STRIKE} ÷ 1-1 P.` + target("oneWin"),
   levChances: "0-0 P + 1-1 P.",
   levWin: "0-0 and 1-1 pitches that were a strike ÷ All Lev. P." + target("levWin"),
-  strikePct: `Strikes ÷ pitches. A strike is a ${STRIKE}.`,
+  strikePct: `Strikes ÷ pitches. A strike is a ${STRIKE}.` + target("strikePct"),
   preTwoKPitches: "Pitches thrown with 0 or 1 strike.",
-  preTwoKStrikePct: `Strikes ÷ Pre-2K P. A strike is a ${STRIKE}.`,
+  preTwoKStrikePct: `Strikes ÷ Pre-2K P. A strike is a ${STRIKE}.` + target("preTwoKStrikePct"),
   twoKChances: "Pitches thrown with two strikes.",
   twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K P." + target("twoKCSW"),
-  swStrPct: "Swinging strikes ÷ pitches.",
+  swStrPct: "Swinging strikes ÷ pitches." + target("swStrPct"),
   pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
   k: "Strikeouts.",
   kPct: "K ÷ PA." + target("kPct"),
   bb: "Walks. Hit-by-pitches are not walks.",
-  bbPct: "BB ÷ PA.",
-  kMinusBB: "K% − BB%.",
+  bbPct: "BB ÷ PA." + target("bbPct"),
+  kMinusBB: "K% − BB%." + target("kMinusBB"),
   efficient:
-    "PAs ending in a strikeout on the 3rd or 4th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
+    "PAs ending in a strikeout on the 3rd, 4th or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
   efficientPct: "Eff PA ÷ PA." + target("efficientPct"),
   gbPct: "Ground balls ÷ balls in play.",
   ldPct: "Line drives ÷ balls in play.",

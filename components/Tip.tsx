@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -12,11 +12,13 @@ export default function Tip({
   text,
   children,
   className,
+  style,
 }: {
   title?: string;
   text?: string;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -36,12 +38,13 @@ export default function Tip({
     return () => window.removeEventListener("scroll", hide, true);
   }, [pos]);
 
-  if (!text) return <>{children}</>;
+  if (!text) return <span className={className} style={style}>{children}</span>;
 
   return (
     <span
       ref={ref}
       className={["tip-anchor", className].filter(Boolean).join(" ")}
+      style={style}
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DEFINITIONS, fmtRate, grade, type Counts, type RateKey } from "@/lib/metrics";
+import { DEFINITIONS, fmtRate, shade, type Counts, type RateKey } from "@/lib/metrics";
 import Tip from "./Tip";
 
 type Column = {
@@ -156,15 +156,12 @@ export function StatTable({
       <td>{r.label}</td>
       {columns.map((col) => {
         const v = col.value(r.counts);
-        const cls = [
-          col.groupStart ? "group-start" : "",
-          col.rate ? grade(col.id as RateKey, v) : "",
-          sort?.column === col.id ? "sorted" : "",
-        ]
+        const cls = [col.groupStart ? "group-start" : "", sort?.column === col.id ? "sorted" : ""]
           .filter(Boolean)
           .join(" ");
+        const bg = col.rate ? shade(col.id as RateKey, r.counts) : undefined;
         return (
-          <td key={col.id} className={cls || undefined}>
+          <td key={col.id} className={cls || undefined} style={bg ? { background: bg } : undefined}>
             {col.rate ? fmtRate(v) : v}
           </td>
         );
