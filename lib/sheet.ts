@@ -1,8 +1,9 @@
 import "server-only";
 import { JWT } from "google-auth-library";
-import type { Game, LoadResult, Pitch, Player } from "./types";
+import type { Game, LoadResult, OffDay, Pitch, Player } from "./types";
 import sample from "@/data/sample.json";
 import samplePlayers from "@/data/sample-players.json";
+import sampleOffDays from "@/data/sample-offdays.json";
 
 const NUMERIC = new Set(["inning", "balls", "strikes", "outs", "is_in_zone", "is_executed"]);
 const REQUIRED = ["date", "game_id", "opponent", "pitcher", "balls", "strikes", "pitch_type", "pitch_result", "pa_result"];
@@ -182,3 +183,49 @@ export async function loadPlayers(): Promise<{ players: Map<string, Player>; war
 }
 
 export const findPlayer = (players: Map<string, Player>, name: string) => players.get(key(name));
+
+// ---------------------------------------------------------------------------
+// Off Days tab: pitcher, date, activity, notes (entered in the sheet, shown read-only)
+// ---------------------------------------------------------------------------
+
+export const OFF_DAYS_TAB = process.env.GOOGLE_OFFDAYS_TAB || "Off Days";
+
+/** One pitcher's off days, newest first. Errors come back as a message instead of breaking the page. */
+export async function loadOffDays(pitcher: string): Promise<{ rows: OffDay[]; error?: string }> {
+  const configured = Boolean(process.env.GOOGLE_SHEET_ID && credentials());
+  let values: string[][];
+  try {
+    values =
+      process.env.USE_SAMPLE_DATA === "true" || !configured
+        ? (sampleOffDays.values as string[][])
+        : await readSheet(OFF_DAYS_TAB);
+  } catch (e) {
+    return { rows: [], error: `Couldn't read the "${OFF_DAYS_TAB}" tab: ${(e as Error).message}` };
+  }
+  if (values.length === 0) return { rows: [] };
+  const header = values[0].map((h) => String(h).trim().toLowerCase());
+  const missing = ["pitcher", "date", "activity", "notes"].filter((c) => !header.includes(c));
+  const cell = (row: string[], name: string) => {
+    const i = header.indexOf(name);
+    return i >= 0 ? String(row[i] ?? "").trim() : "";
+  };
+  const rows = values
+    .slice(1)
+    .map((r, i) => ({
+      row: i + 2,
+      pitcher: cell(r, "pitcher"),
+      date: cell(r, "date"),
+      activity: cell(r, "activity"),
+      notes: cell(r, "notes"),
+    }))
+    .filter((r) => key(r.pitcher) === key(pitcher) && (r.date || r.activity || r.notes));
+  const time = (d: string) => {
+    const t = Date.parse(d);
+    return isNaN(t) ? -Infinity : t;
+  };
+  rows.sort((a, b) => time(b.date) - time(a.date) || b.row - a.row);
+  return {
+    rows,
+    error: missing.length ? `The "${OFF_DAYS_TAB}" tab is missing: ${missing.join(", ")}.` : undefined,
+  };
+}

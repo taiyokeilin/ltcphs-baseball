@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findPlayer, loadPitches, loadPlayers } from "@/lib/sheet";
+import { OFF_DAYS_TAB, findPlayer, loadOffDays, loadPitches, loadPlayers } from "@/lib/sheet";
 import { BENCHMARKS, count, groupBy, pitchTypesIn, shade, slug, type RateKey } from "@/lib/metrics";
 import type { Pitch } from "@/lib/types";
 import { Cards, Legend, Notices, formatDate, type TableRow } from "@/components/Stats";
@@ -17,6 +17,7 @@ const VIEWS = [
   { id: "game", label: "By game" },
   { id: "pitch", label: "By pitch type" },
   { id: "graph", label: "Graphs" },
+  { id: "offdays", label: "Off Days" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
@@ -32,9 +33,9 @@ export default async function PitcherPage({
   const name = decodeURIComponent(rawName);
   const view: View = VIEWS.some((v) => v.id === rawView) ? (rawView as View) : "game";
 
-  let data, lookup;
+  let data, lookup, offDays;
   try {
-    [data, lookup] = await Promise.all([loadPitches(), loadPlayers()]);
+    [data, lookup, offDays] = await Promise.all([loadPitches(), loadPlayers(), loadOffDays(name)]);
   } catch (e) {
     return <Notices warnings={[]} error={(e as Error).message} />;
   }
@@ -227,7 +228,41 @@ export default async function PitcherPage({
         </div>
       )}
 
-      {view !== "graph" && <Legend />}
+      {view === "offdays" && (
+        <>
+          {offDays.error && <Notices warnings={[offDays.error]} />}
+          {offDays.rows.length === 0 ? (
+            <p className="empty">No off days logged for {name} yet.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="text-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {offDays.rows.map((d) => (
+                    <tr key={d.row}>
+                      <td>{formatDate(d.date)}</td>
+                      <td>{d.activity}</td>
+                      <td className="notes">{d.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="legend">
+            Newest first. To add or change off days, edit the &ldquo;{OFF_DAYS_TAB}&rdquo; tab in the Google Sheet, then
+            reload this page.
+          </p>
+        </>
+      )}
+
+      {(view === "game" || view === "pitch") && <Legend />}
     </>
   );
 }

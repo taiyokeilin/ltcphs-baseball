@@ -187,3 +187,8 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 .heat-svg { display: block; width: 100%; height: auto; max-width: 340px; margin: 0 auto; }
 .heat-svg g { cursor: default; }
 .heatmap .caption { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2px; }
+
+/* plain text tables (Off Days) */
+.text-table th, .text-table td { text-align: left; }
+.text-table th:first-child, .text-table td:first-child { width: 110px; }
+.text-table td.notes { white-space: normal; min-width: 240px; }

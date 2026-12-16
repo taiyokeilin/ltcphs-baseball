@@ -43,3 +43,6 @@ export type Player = {
   number: string;
   season_year: string;
 };
+
+/** One row of the Off Days tab. */
+export type OffDay = { row: number; pitcher: string; date: string; activity: string; notes: string };

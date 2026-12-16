@@ -70,6 +70,13 @@ Names are matched to the `pitcher` column ignoring capitals and extra spaces. If
 rows for several seasons, the latest `season_year` is used. Pitchers missing from the table
 are treated as right-handed. To use a tab with another name, set `GOOGLE_PLAYERS_TAB`.
 
+## Off Days tab
+
+The `Off Days` tab in the sheet has the columns `pitcher`, `date`, `activity`, and `notes`.
+Each pitcher page's **Off Days** tab lists that pitcher's rows, newest first. Entries are made in
+the sheet and show on the site the next time the page loads. Pitcher names are matched the same
+way as the Player Lookup Table. To use a tab with another name, set `GOOGLE_OFFDAYS_TAB`.
+
 ## Connect the Google Sheet
 
 1. **Service account.** You can reuse the one from ECHS-Streamlit; its Google Cloud project already
