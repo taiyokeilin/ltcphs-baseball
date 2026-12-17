@@ -296,16 +296,16 @@ const target = (key: RateKey) => {
 export const DEFINITIONS: Record<string, string> = {
   pitches: "Pitches thrown.",
   ooChances: "Pitches thrown in a 0-0 count.",
-  ooWin: `0-0 pitches that were a ${STRIKE} ÷ 0-0 P.` + target("ooWin"),
+  ooWin: `0-0 pitches that were a ${STRIKE} ÷ 0-0 pitches.` + target("ooWin"),
   oneChances: "Pitches thrown in a 1-1 count.",
-  oneWin: `1-1 pitches that were a ${STRIKE} ÷ 1-1 P.` + target("oneWin"),
-  levChances: "0-0 P + 1-1 P.",
-  levWin: "0-0 and 1-1 pitches that were a strike ÷ All Lev. P." + target("levWin"),
-  strikePct: `Strikes ÷ pitches. A strike is a ${STRIKE}.` + target("strikePct"),
+  oneWin: `1-1 pitches that were a ${STRIKE} ÷ 1-1 pitches.` + target("oneWin"),
+  levChances: "0-0 pitches + 1-1 pitches.",
+  levWin: "0-0 and 1-1 pitches that were a strike ÷ All Leverage pitches." + target("levWin"),
+  strikePct: "Strikes ÷ pitches." + target("strikePct"),
   preTwoKPitches: "Pitches thrown with 0 or 1 strike.",
-  preTwoKStrikePct: `Strikes ÷ Pre-2K P. A strike is a ${STRIKE}.` + target("preTwoKStrikePct"),
+  preTwoKStrikePct: "Strikes ÷ Pre-2K pitches." + target("preTwoKStrikePct"),
   twoKChances: "Pitches thrown with two strikes.",
-  twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K P." + target("twoKCSW"),
+  twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K pitches." + target("twoKCSW"),
   swStrPct: "Swinging strikes ÷ pitches." + target("swStrPct"),
   whiffPct: "Swinging strikes ÷ swings (swinging strikes + fouls + balls in play).",
   pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
@@ -316,7 +316,9 @@ export const DEFINITIONS: Record<string, string> = {
   kMinusBB: "K % − BB %." + target("kMinusBB"),
   efficient:
     "PAs ending in a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup.",
-  efficientPct: "Eff PA ÷ PA." + target("efficientPct"),
+  efficientPct:
+    "Efficient PAs ÷ PA. An efficient PA ends in a strikeout on the 3rd, 4th, or 5th pitch, or an out on a ball in play within the first 3 pitches on soft or medium contact, or on a hard ground ball or hard popup." +
+    target("efficientPct"),
   gbPct: "Ground balls ÷ balls in play.",
   ldPct: "Line drives ÷ balls in play.",
   fbPct: "Fly balls ÷ balls in play.",
@@ -325,6 +327,9 @@ export const DEFINITIONS: Record<string, string> = {
   mediumPct: "Medium contact ÷ balls in play.",
   hardPct: "Hard contact ÷ balls in play.",
 };
+
+/** Hover titles spell out the short column names: "All Lev. P" → "All Leverage pitches". */
+export const tipTitle = (label: string) => label.replace(/\bLev\./g, "Leverage").replace(/ P$/, " pitches");
 
 export const fmtRate = (v: number | null, digits = 1) => (v === null ? "—" : `${v.toFixed(digits)}%`);
 

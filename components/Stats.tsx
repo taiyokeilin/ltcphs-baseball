@@ -1,4 +1,4 @@
-import { DEFINITIONS, MIN_PA, MIN_PITCHES, TILES, fmtRate, shade, type Counts } from "@/lib/metrics";
+import { DEFINITIONS, MIN_PA, MIN_PITCHES, TILES, fmtRate, shade, tipTitle, type Counts } from "@/lib/metrics";
 import Tip from "./Tip";
 
 // ---------------------------------------------------------------------------
@@ -9,7 +9,7 @@ export function Cards({ counts }: { counts: Counts }) {
   return (
     <div className="cards">
       {TILES.map((t) => (
-        <Tip key={t.key} title={t.label} text={DEFINITIONS[t.key]} className="card" style={{ background: shade(t.key, counts) }}>
+        <Tip key={t.key} title={tipTitle(t.label)} text={DEFINITIONS[t.key]} className="card" style={{ background: shade(t.key, counts) }}>
           <div className="label">{t.label}</div>
           <div className="value">{fmtRate(counts[t.key], 0)}</div>
           <div className="detail">{t.detail(counts)}</div>

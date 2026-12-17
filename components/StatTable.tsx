@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DEFINITIONS, fmtRate, shade, type Counts, type RateKey } from "@/lib/metrics";
+import { DEFINITIONS, fmtRate, shade, tipTitle, type Counts, type RateKey } from "@/lib/metrics";
 import Tip from "./Tip";
 
 type Column = {
@@ -140,7 +140,7 @@ export function StatTable({
     if (!sortable) {
       return (
         <th key={id} className={classes || undefined}>
-          <Tip title={label} text={def}>
+          <Tip title={tipTitle(label)} text={def}>
             <span tabIndex={def ? 0 : undefined} className={def ? "has-tip" : undefined}>
               {label}
             </span>
@@ -150,7 +150,7 @@ export function StatTable({
     }
     return (
       <th key={id} className={classes} aria-sort={active ? (sort!.desc ? "descending" : "ascending") : "none"}>
-        <Tip title={label} text={def} className="tip-fill">
+        <Tip title={tipTitle(label)} text={def} className="tip-fill">
           <button type="button" onClick={() => clickSort(id)}>
             <span className={def ? "has-tip" : undefined}>{label}</span>
             <span className="arrow" aria-hidden="true">
