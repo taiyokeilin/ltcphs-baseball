@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { fmtRate, meetsGoal, type Counts, type RateKey } from "@/lib/metrics";
 import { PA_COLUMNS, PITCH_COLUMNS, PLAYER_PITCH_EXTRAS } from "./StatTable";
 
 /** `last` / `first` come from the Player Lookup Table when the pitcher is in it. */
 type ReportRow = { name: string; last?: string; first?: string; counts: Counts };
+
+/** One choice in the "Which dates?" dialog: the full season or one Sunday–Saturday week. */
+export type ReportOption = { id: string; label: string; subtitle: string; rows: ReportRow[]; team?: ReportRow };
 type Column = (typeof PITCH_COLUMNS)[number];
 
 // Report columns: the pitch-level columns plus Whiff % and SwStr %, then K %, BB %, K-BB %,
@@ -66,20 +69,15 @@ const yyyymmdd = (d: Date) =>
  * Downloads the leaderboard as a one-table PDF (landscape letter), each rate with a target
  * colored goal met / not met. Built in the browser; nothing is uploaded.
  */
-export default function ReportButton({
-  rows,
-  team,
-  subtitle,
-  sample,
-}: {
-  rows: ReportRow[];
-  team?: ReportRow;
-  subtitle: string;
-  sample: boolean;
-}) {
+export default function ReportButton({ options, sample }: { options: ReportOption[]; sample: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [choice, setChoice] = useState(options[0]?.id ?? "season");
+  const dialog = useRef<HTMLDialogElement>(null);
 
   const download = async () => {
+    const option = options.find((o) => o.id === choice) ?? options[0];
+    if (!option) return;
+    const { rows, team, subtitle } = option;
     setBusy(true);
     try {
       const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
@@ -164,8 +162,36 @@ export default function ReportButton({
   };
 
   return (
-    <button type="button" className="report-button" onClick={download} disabled={busy}>
-      {busy ? "Preparing…" : "Report"}
-    </button>
+    <>
+      <button type="button" className="report-button" onClick={() => dialog.current?.showModal()} disabled={busy}>
+        {busy ? "Preparing…" : "Report"}
+      </button>
+      <dialog ref={dialog} className="report-dialog" aria-labelledby="report-dialog-title">
+        <form
+          method="dialog"
+          onSubmit={(e) => {
+            e.preventDefault();
+            dialog.current?.close();
+            download();
+          }}
+        >
+          <h2 id="report-dialog-title">Which dates should the report cover?</h2>
+          <div className="report-options">
+            {options.map((o) => (
+              <label key={o.id}>
+                <input type="radio" name="range" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <div className="report-actions">
+            <button type="button" className="secondary" onClick={() => dialog.current?.close()}>
+              Cancel
+            </button>
+            <button type="submit">Download PDF</button>
+          </div>
+        </form>
+      </dialog>
+    </>
   );
 }

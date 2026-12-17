@@ -2,7 +2,9 @@ import Link from "next/link";
 import { findPlayer, loadPitches, loadPlayers } from "@/lib/sheet";
 import { count, groupBy, slug } from "@/lib/metrics";
 import { Cards, LevelTables, Legend, Notices, formatDate } from "@/components/Stats";
-import ReportButton from "@/components/ReportButton";
+import ReportButton, { type ReportOption } from "@/components/ReportButton";
+import { dayOf, weekLabel, weekStart } from "@/lib/weeks";
+import type { Pitch } from "@/lib/types";
 
 // Read the sheet on every visit so new pitches show up on refresh.
 export const dynamic = "force-dynamic";
@@ -28,6 +30,40 @@ export default async function SeasonPage() {
     .sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
   const season = count(pitches);
   const first = games[0];
+
+  // Report choices: the full season, then each Sunday–Saturday week with games (newest first).
+  const reportFor = (ps: Pitch[]) => {
+    const byName = groupBy(ps, (p) => p.pitcher);
+    const reportRows = [...byName.entries()].map(([name, list]) => {
+      const player = findPlayer(lookup.players, name);
+      return { name, last: player?.last_name, first: player?.first_name, counts: count(list) };
+    });
+    return { rows: reportRows, team: reportRows.length > 1 ? { name: "Team", counts: count(ps) } : undefined };
+  };
+  const gameCount = (n: number) => `${n} game${n === 1 ? "" : "s"}`;
+  const weeks = new Map<number, string[]>(); // Sunday → game ids
+  for (const g of games) {
+    const day = dayOf(g.date);
+    if (day === null) continue;
+    const sunday = weekStart(day);
+    weeks.set(sunday, [...(weeks.get(sunday) ?? []), g.id]);
+  }
+  const reportOptions: ReportOption[] = [
+    {
+      id: "season",
+      label: "Full Season",
+      subtitle: `${games.length ? `${formatDate(games[0].date)} to ${formatDate(games[games.length - 1].date)} · ` : ""}${gameCount(games.length)}`,
+      ...reportFor(pitches),
+    },
+    ...[...weeks.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([sunday, ids]) => ({
+        id: `week-${sunday}`,
+        label: weekLabel(sunday),
+        subtitle: `${weekLabel(sunday)} · ${gameCount(ids.length)}`,
+        ...reportFor(pitches.filter((p) => ids.includes(p.game_id))),
+      })),
+  ];
   const last = games[games.length - 1];
 
   return (
@@ -59,15 +95,7 @@ export default async function SeasonPage() {
       )}
       {rows.length > 0 && (
         <div className="report-row">
-          <ReportButton
-            rows={rows.map((r) => {
-              const player = findPlayer(lookup.players, r.sortName);
-              return { name: r.sortName, last: player?.last_name, first: player?.first_name, counts: r.counts };
-            })}
-            team={rows.length > 1 ? { name: "Team", counts: season } : undefined}
-            subtitle={`${first && last ? `${formatDate(first.date)} to ${formatDate(last.date)} · ` : ""}${games.length} game${games.length === 1 ? "" : "s"}`}
-            sample={source === "sample"}
-          />
+          <ReportButton options={reportOptions} sample={source === "sample"} />
         </div>
       )}
       <p className="legend">Click a column header to sort. Click a pitcher&apos;s name to view his player page.</p>

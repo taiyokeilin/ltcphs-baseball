@@ -77,7 +77,8 @@ another name, set `GOOGLE_PLAYERS_TAB`.
 
 ## Report
 
-The **Report** button at the bottom right of the leaderboard downloads
+The **Report** button at the bottom right of the leaderboard first asks which dates to cover:
+**Full Season**, or any Sunday–Saturday week that has games (newest first). It then downloads
 `ltcphs_pitching_leaderboard_YYYYMMDD.pdf` (today's date): one landscape table of the Pitch
 Level columns (Pre-2K Strike % is headed "Pre-2K S %"), Whiff %, SwStr %, K %, BB %, K-BB %, and Eff PA %,
 with the generated date under the table. Pitchers are listed by
