@@ -129,6 +129,13 @@ export default function ReportButton({
         },
         headStyles: { fillColor: [255, 255, 255], textColor: 60, fontStyle: "bold", fontSize: 6.5 },
         columnStyles: { 0: { halign: "left", fontStyle: "bold", cellWidth: 62 } },
+        // Thick black line above the Team row.
+        didDrawCell: (data) => {
+          if (data.section !== "body" || !team || body[data.row.index] !== team) return;
+          doc.setDrawColor(0, 0, 0);
+          doc.setLineWidth(1.6);
+          doc.line(data.cell.x, data.cell.y, data.cell.x + data.cell.width, data.cell.y);
+        },
         didParseCell: (data) => {
           if (data.column.index === 0 && data.section === "head") data.cell.styles.halign = "left";
           if (data.section !== "body") return;
