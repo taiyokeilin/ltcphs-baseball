@@ -24,5 +24,11 @@ export function shortDate(day: number): string {
   return `${mm}/${dd}/${String(d.getUTCFullYear()).slice(2)}`;
 }
 
+/** "20260301" for a UTC day number. */
+export function yyyymmddOf(day: number): string {
+  const d = new Date(day * 86400000);
+  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+
 /** "Sunday, 03/01/26 to Saturday, 03/07/26" */
 export const weekLabel = (sunday: number) => `Sunday, ${shortDate(sunday)} to Saturday, ${shortDate(sunday + 6)}`;

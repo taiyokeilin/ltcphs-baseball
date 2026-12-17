@@ -3,7 +3,7 @@ import { findPlayer, loadPitches, loadPlayers } from "@/lib/sheet";
 import { count, groupBy, slug } from "@/lib/metrics";
 import { Cards, LevelTables, Legend, Notices, formatDate } from "@/components/Stats";
 import ReportButton, { type ReportOption } from "@/components/ReportButton";
-import { dayOf, weekLabel, weekStart } from "@/lib/weeks";
+import { dayOf, weekLabel, weekStart, yyyymmddOf } from "@/lib/weeks";
 import type { Pitch } from "@/lib/types";
 
 // Read the sheet on every visit so new pitches show up on refresh.
@@ -61,6 +61,7 @@ export default async function SeasonPage() {
         id: `week-${sunday}`,
         label: weekLabel(sunday),
         subtitle: `${weekLabel(sunday)} · ${gameCount(ids.length)}`,
+        fileTag: `w${yyyymmddOf(sunday)}`,
         ...reportFor(pitches.filter((p) => ids.includes(p.game_id))),
       })),
   ];

@@ -8,7 +8,15 @@ import { PA_COLUMNS, PITCH_COLUMNS, PLAYER_PITCH_EXTRAS } from "./StatTable";
 type ReportRow = { name: string; last?: string; first?: string; counts: Counts };
 
 /** One choice in the "Which dates?" dialog: the full season or one Sunday–Saturday week. */
-export type ReportOption = { id: string; label: string; subtitle: string; rows: ReportRow[]; team?: ReportRow };
+export type ReportOption = {
+  id: string;
+  label: string;
+  subtitle: string;
+  rows: ReportRow[];
+  team?: ReportRow;
+  /** End of the file name: "w20260301" for a week. Full season uses the download date. */
+  fileTag?: string;
+};
 type Column = (typeof PITCH_COLUMNS)[number];
 
 // Report columns: the pitch-level columns plus Whiff % and SwStr %, then K %, BB %, K-BB %,
@@ -77,7 +85,7 @@ export default function ReportButton({ options, sample }: { options: ReportOptio
   const download = async () => {
     const option = options.find((o) => o.id === choice) ?? options[0];
     if (!option) return;
-    const { rows, team, subtitle } = option;
+    const { rows, team, subtitle, fileTag } = option;
     setBusy(true);
     try {
       const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
@@ -155,7 +163,7 @@ export default function ReportButton({ options, sample }: { options: ReportOptio
       const y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 16;
       doc.text(`Generated ${now.toLocaleDateString("en-US")}`, margin, y);
 
-      doc.save(`ltcphs_pitching_leaderboard_${yyyymmdd(now)}.pdf`);
+      doc.save(`ltcphs_pitching_leaderboard_${fileTag ?? yyyymmdd(now)}.pdf`);
     } finally {
       setBusy(false);
     }
