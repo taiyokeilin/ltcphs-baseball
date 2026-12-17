@@ -112,7 +112,7 @@ export default function ReportButton({
           r === team ? r.name : names.get(r) ?? last(r),
           ...COLUMNS.map((c) => {
             const v = c.value(r.counts);
-            return c.rate ? fmtRate(v) : String(v ?? "");
+            return c.rate ? fmtRate(v, 0) : String(v ?? ""); // whole percentages in the report
           }),
         ]),
         theme: "grid",
