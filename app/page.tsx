@@ -65,7 +65,7 @@ export default async function SeasonPage() {
               return { name: r.sortName, last: player?.last_name, first: player?.first_name, counts: r.counts };
             })}
             team={rows.length > 1 ? { name: "Team", counts: season } : undefined}
-            subtitle={`${first && last ? `${formatDate(first.date)} to ${formatDate(last.date)} · ` : ""}${games.length} game${games.length === 1 ? "" : "s"} · ${rows.length} pitcher${rows.length === 1 ? "" : "s"} · ${season.pitches} pitches`}
+            subtitle={`${first && last ? `${formatDate(first.date)} to ${formatDate(last.date)} · ` : ""}${games.length} game${games.length === 1 ? "" : "s"}`}
             sample={source === "sample"}
           />
         </div>

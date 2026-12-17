@@ -89,7 +89,7 @@ export default function ReportButton({
 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(15);
-      doc.text("Lane Tech College Prep High School Pitching Leaderboard", margin, 36);
+      doc.text("Lane Tech Pitching Leaderboard", margin, 36);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(90);
