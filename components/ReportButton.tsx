@@ -24,7 +24,7 @@ type Column = (typeof PITCH_COLUMNS)[number];
 const pick = (cols: Column[], id: string) => cols.find((c) => c.id === id)!;
 const COLUMNS: Column[] = [
   ...PITCH_COLUMNS,
-  ...PLAYER_PITCH_EXTRAS,
+  ...PLAYER_PITCH_EXTRAS.filter((c) => c.id === "whiffPct" || c.id === "swStrPct"),
   ...["kPct", "bbPct", "kMinusBB", "efficientPct"].map((id) => pick(PA_COLUMNS, id)),
 ];
 

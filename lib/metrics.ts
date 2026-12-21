@@ -59,6 +59,12 @@ export type Counts = {
   swStrPct: number | null;
   swings: number;
   whiffPct: number | null;
+  izSwings: number;
+  izWhiffs: number;
+  izWhiffPct: number | null; // in-zone swinging strikes ÷ in-zone swings
+  ozPitches: number;
+  ozSwings: number;
+  chasePct: number | null; // out-of-zone swings ÷ out-of-zone pitches
   // plate appearance level (credited to the pitcher who threw the last pitch)
   pa: number;
   k: number;
@@ -90,6 +96,7 @@ const rate = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
 export function count(pitches: Pitch[]): Counts {
   let ooChances = 0, ooWinners = 0, oneChances = 0, oneWinners = 0, strikes = 0;
   let preTwoKPitches = 0, preTwoKStrikes = 0, twoKChances = 0, twoKCS = 0, twoKWhiffs = 0, swStr = 0, swings = 0;
+  let izSwings = 0, izWhiffs = 0, ozPitches = 0, ozSwings = 0;
   let pa = 0, k = 0, bb = 0, efficient = 0;
   let bip = 0, gb = 0, ld = 0, fb = 0, pu = 0, soft = 0, medium = 0, hard = 0;
 
@@ -97,7 +104,15 @@ export function count(pitches: Pitch[]): Counts {
     const strike = STRIKE_RESULTS.has(p.pitch_result);
     if (strike) strikes++;
     if (p.pitch_result === "swinging_strike") swStr++;
-    if (p.pitch_result === "swinging_strike" || p.pitch_result === "foul" || p.pitch_result === "in_play") swings++;
+    const swing = p.pitch_result === "swinging_strike" || p.pitch_result === "foul" || p.pitch_result === "in_play";
+    if (swing) swings++;
+    if (p.is_in_zone === 1) {
+      if (swing) izSwings++;
+      if (p.pitch_result === "swinging_strike") izWhiffs++;
+    } else if (p.is_in_zone === 0) {
+      ozPitches++;
+      if (swing) ozSwings++;
+    }
     if (p.balls === 0 && p.strikes === 0) {
       ooChances++;
       if (isWin(p)) ooWinners++;
@@ -158,6 +173,12 @@ export function count(pitches: Pitch[]): Counts {
     swStrPct: rate(swStr, pitches.length),
     swings,
     whiffPct: rate(swStr, swings),
+    izSwings,
+    izWhiffs,
+    izWhiffPct: rate(izWhiffs, izSwings),
+    ozPitches,
+    ozSwings,
+    chasePct: rate(ozSwings, ozPitches),
     pa,
     k,
     kPct,
@@ -193,7 +214,7 @@ export function count(pitches: Pitch[]): Counts {
 // ---------------------------------------------------------------------------
 
 export type RateKey =
-  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW" | "swStrPct" | "whiffPct"
+  | "ooWin" | "oneWin" | "levWin" | "strikePct" | "preTwoKStrikePct" | "twoKCSW" | "swStrPct" | "whiffPct" | "izWhiffPct" | "chasePct"
   | "kPct" | "bbPct" | "kMinusBB" | "efficientPct"
   | "gbPct" | "ldPct" | "fbPct" | "puPct" | "softPct" | "mediumPct" | "hardPct";
 
@@ -308,6 +329,8 @@ export const DEFINITIONS: Record<string, string> = {
   twoKCSW: "(Called strikes + swinging strikes thrown with two strikes) ÷ 2K pitches." + target("twoKCSW"),
   swStrPct: "Swinging strikes ÷ pitches." + target("swStrPct"),
   whiffPct: "Swinging strikes ÷ swings (swinging strikes + fouls + balls in play).",
+  izWhiffPct: "In-zone swinging strikes ÷ in-zone swings (swinging strikes + fouls + balls in play).",
+  chasePct: "Swings on pitches outside the zone ÷ pitches outside the zone.",
   pa: "Plate appearances. A PA belongs to the pitcher who threw its last pitch.",
   k: "Strikeouts.",
   kPct: "K ÷ PA." + target("kPct"),

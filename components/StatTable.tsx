@@ -47,6 +47,8 @@ export const PITCH_COLUMNS: Column[] = [
 export const PLAYER_PITCH_EXTRAS: Column[] = [
   { ...pct("whiffPct", "Whiff %", true), noShade: true },
   { ...pct("swStrPct", "SwStr %"), noShade: true },
+  { ...pct("izWhiffPct", "IZ Whiff %"), noShade: true },
+  { ...pct("chasePct", "Chase %"), noShade: true },
 ];
 
 export const PA_COLUMNS: Column[] = [
