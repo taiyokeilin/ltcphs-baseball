@@ -243,5 +243,5 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 /* player page header colors (same green and gold as the PDF report) */
 .player-head h1 { color: #1c4220; }
 .player-head .player-info { color: #1c4220; }
-.player-head h1 .jersey { color: #f0b336; }
-.player-head .lede { color: #f0b336; }
+.player-head h1 .jersey { color: #c98f12; }
+.player-head .lede { color: #c98f12; }
