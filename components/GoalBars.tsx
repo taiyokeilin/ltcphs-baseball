@@ -26,7 +26,7 @@ function Tick({ x, y, payload }: { x?: number; y?: number; payload?: { value: st
   );
 }
 
-/** Each metric divided by its goal, so 1.0× means the goal was met exactly. */
+/** Each metric as a percentage of its goal, so 100% means the goal was met exactly. */
 export default function GoalBars({ points }: { points: GoalPoint[] }) {
   const data = points.map((p) => ({ ...p, axis: p.lines.join("|"), bar: p.ratio ?? 0 }));
   const top = Math.max(1.5, Math.ceil(Math.max(...data.map((d) => d.bar)) * 4) / 4);
@@ -41,7 +41,7 @@ export default function GoalBars({ points }: { points: GoalPoint[] }) {
           <YAxis
             domain={[0, top]}
             ticks={ticks}
-            tickFormatter={(v: number) => `${v.toFixed(1)}×`}
+            tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
             tick={{ fontSize: 11, fill: "#6b7280" }}
             tickLine={false}
             axisLine={false}
@@ -58,7 +58,7 @@ export default function GoalBars({ points }: { points: GoalPoint[] }) {
                   <div className="t">{d.label}</div>
                   {d.value === null
                     ? "No chances yet"
-                    : `${d.value.toFixed(1)}% vs goal ${d.target}% = ${d.ratio.toFixed(2)}× goal`}
+                    : `${d.value.toFixed(1)}% vs goal ${d.target}% = ${Math.round(d.ratio * 100)}% of goal`}
                 </div>
               );
             }}
@@ -70,13 +70,13 @@ export default function GoalBars({ points }: { points: GoalPoint[] }) {
             <LabelList
               dataKey="ratio"
               position="top"
-              formatter={(v: unknown) => (typeof v === "number" ? `${v.toFixed(2)}×` : "—")}
+              formatter={(v: unknown) => (typeof v === "number" ? `${Math.round(v * 100)}%` : "—")}
               style={{ fontSize: 11, fill: "#111111" }}
             />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <div className="caption">Each metric ÷ its goal · dashed line = goal met</div>
+      <div className="caption">Each metric as a % of its goal · dashed line = 100% (goal met)</div>
     </div>
   );
 }
