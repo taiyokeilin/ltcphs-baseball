@@ -173,6 +173,7 @@ export default async function PitcherPage({
         ))}
       </nav>
 
+      <div className="player-head">
       <h1>
         {name}
         {player?.number && <span className="jersey"> #{player.number}</span>}
@@ -190,6 +191,7 @@ export default async function PitcherPage({
       <p className="lede">
         {gameRows.length} game{gameRows.length === 1 ? "" : "s"} · {season.pa} batters · {season.pitches} pitches
       </p>
+      </div>
 
       <Cards counts={season} />
 

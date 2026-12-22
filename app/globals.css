@@ -239,3 +239,9 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 .report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .report-actions button { font: inherit; font-size: 13px; font-weight: 500; padding: 7px 14px; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: #fff; }
 .report-actions button.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+
+/* player page header colors (same green and gold as the PDF report) */
+.player-head h1 { color: #1c4220; }
+.player-head .player-info { color: #1c4220; }
+.player-head h1 .jersey { color: #f0b336; }
+.player-head .lede { color: #f0b336; }
