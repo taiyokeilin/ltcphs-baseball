@@ -75,7 +75,7 @@ th.group-start, td.group-start { border-left: 1px solid var(--line); }
 .legend span { margin-right: 14px; }
 
 /* pitcher page */
-.back { display: inline-block; font-size: 20px; font-weight: 500; margin-bottom: 14px; color: var(--green); }
+.back { display: inline-block; font-size: 20px; font-weight: 500; margin-bottom: 14px; color: #3d7a43; } /* lighter green */
 .switcher { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .switcher a {
   border: 1px solid var(--line); padding: 4px 10px; color: var(--ink); font-size: 13px;
@@ -242,8 +242,3 @@ span.has-tip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px
 .report-actions button { font: inherit; font-size: 13px; font-weight: 500; padding: 7px 14px; cursor: pointer; border: 1px solid var(--green); background: var(--green); color: #fff; }
 .report-actions button.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
 
-/* player page header colors (same green and gold as the PDF report) */
-.player-head h1 { color: #1c4220; }
-.player-head .player-info { color: #1c4220; }
-.player-head h1 .jersey { color: #c98f12; }
-.player-head .lede { color: #c98f12; }
